@@ -1,0 +1,30 @@
+{
+  "organization_name": "EVA Lite",
+  "assistant_name": "EVA Assistant",
+  "assistant_caption": "EVA Cognitive Engine | AI",
+  "tooltip_text": "How can I help?",
+  "welcome_eyebrow": "INTELLIGENT SUPPORT",
+  "welcome_title": "How can we help?",
+  "welcome_greeting": "Hello! I am the EVA Lite assistant. I can explain this system, semantic search, background review, security, and deployment. What would you like to know?",
+  "input_placeholder": "Ask about features, security, or deployment...",
+  "status_ready": "Ask a question about EVA Lite.",
+  "contact_label": "Contact Support",
+  "contact_url": "https://example.com/contact",
+  "not_found_message": "I could not find that information in the configured knowledge base. For direct assistance, use the link below.",
+  "privacy_note": "Questions and recent conversation history are sent to AI providers to consult the official knowledge base. Do not send passwords or sensitive personal information.",
+  "ai_note": "This assistant uses AI with background review and may still make mistakes. If you have questions, contact ",
+  "persona_tone": "polite, helpful, clear, welcoming, and concise",
+  "session_cookie": "WL_IA_SESSION",
+  "evidence_prefix": "WL",
+  "theme": {
+    "primary_bg": "#dbeae2",
+    "primary_bg_hover": "#cfe1d7",
+    "primary_border": "#c9dbd2",
+    "primary_ink": "#294c40",
+    "header_bg": "#f0f5f2",
+    "user_bubble_bg": "#e9f0f7",
+    "user_bubble_border": "#dbe5ef",
+    "user_bubble_ink": "#3d566b",
+    "link_color": "#365f7a"
+  }
+}

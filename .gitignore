@@ -1,0 +1,8 @@
+/.env
+/.env.*
+!/.env.example
+/private/runtime/*
+!/private/runtime/.gitkeep
+/work/
+*.tmp
+*.log

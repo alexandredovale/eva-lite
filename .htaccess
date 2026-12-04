@@ -1,0 +1,5 @@
+Options -Indexes
+RedirectMatch 403 "(?i)(?:^|/)(?:\.git|work|tests)(?:/|$)"
+<FilesMatch "(?i)(^\.|\.(md|json|sqlite|sqlite-wal|sqlite-shm|log|sh|py|example|tmp)$)">
+  Require all denied
+</FilesMatch>
