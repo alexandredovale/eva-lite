@@ -1,1 +1,4 @@
 * text=auto eol=lf
+
+# Unified patches retain a space on empty context lines.
+*.patch -whitespace

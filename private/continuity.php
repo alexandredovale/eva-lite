@@ -25,4 +25,3 @@ function chat_memory_previous(string $chatId): ?array
     $row = $read->fetch(PDO::FETCH_ASSOC);
     return $row === false ? null : $row;
 }
-
