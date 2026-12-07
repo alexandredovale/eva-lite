@@ -1,4 +1,4 @@
-# Session memory - EVA Lite 1.1.1
+# Session memory - EVA Lite 1.2.0
 
 ## Scope and lifecycle
 
@@ -27,6 +27,8 @@ Foreign keys use `ON DELETE CASCADE`. `(chat_id, sequence_number)` and `(chat_id
 Each embedding input contains the interaction type, sequence, original accepted question, and final assistant text. It does not contain an unreviewed draft. Model names, content hashes, and dimensions prevent incompatible vector comparisons. Oversized records are not truncated: embedding is left pending and the full stored text remains available. API question and model-response size limits still apply.
 
 ## Retrieval and review
+
+The complete previous question/reply is mandatory as level 1. Older selected records retain their true chronological level. Current and prior-context queries are searched independently before generation; source and memory candidates admitted initially remain available as supporting context. See [the current contract](CONTEXT-PRESERVATION.md).
 
 Every accepted message queries the official source and the previous interactions of its authorized conversation. Source-document retrieval follows the EVA core initial, primary and global stages. Memory semantic and pending/lexical populations use that same sequence separately, without mixing scores from different methods. Explicit memory references and the immediate predecessor support direct and chronological recall without changing the statistical scores or imposing a selected-record count.
 

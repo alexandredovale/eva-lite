@@ -1,0 +1,599 @@
+diff --git a/app/Application/Query/DocumentContextRetriever.php b/app/Application/Query/DocumentContextRetriever.php
+index 151df58..70fa705 100644
+--- a/app/Application/Query/DocumentContextRetriever.php
++++ b/app/Application/Query/DocumentContextRetriever.php
+@@ -332,7 +332,7 @@ private function loadBroadPrimaryEvidence(int $documentId, int $limit): array
+         return $this->loadEvidenceByIds($documentId, array_map('intval', array_column($statement->fetchAll(), 'id')));
+     }
+ 
+-    /** @return array{list<RetrievedEvidence>, list<string>, list<ContextIntelligenceAnalysis>, array<string, 'core'|'convergence'>} */
++    /** @return array{list<RetrievedEvidence>, list<string>, list<ContextIntelligenceAnalysis>, array<string, 'core'|'convergence'|'context'>} */
+     private function loadSemanticEvidence(int $documentId, string $input): array
+     {
+         $queryVector = $this->queryVector($input);
+@@ -439,11 +439,15 @@ private function loadSemanticEvidence(int $documentId, string $input): array
+             $firstStageCandidates
+         )];
+ 
+-        $evidences = $this->loadEvidenceByIds($documentId, $primaryIds);
++        // Admission is determined once on the complete query-local population.
++        // Subsequent classifications refine priority without deleting admitted source context.
++        $admitted = [...$analysis->coreCandidates, ...$analysis->convergenceCandidates];
++        $admittedIds = array_map(static fn (ContextCandidate $candidate): int => $candidate->evidenceId, $admitted);
++        $evidences = $this->loadEvidenceByIds($documentId, array_values(array_unique([...$primaryIds, ...$admittedIds])));
+         $selectionByPublicId = [];
+ 
+         foreach ($evidences as $evidence) {
+-            $selectionByPublicId[$evidence->publicId] = $selectionByInternalId[$evidence->id] ?? 'convergence';
++            $selectionByPublicId[$evidence->publicId] = $selectionByInternalId[$evidence->id] ?? 'context';
+         }
+ 
+         return [$evidences, $routes, [$analysis, ...$primaryAnalyses], $selectionByPublicId];
+@@ -470,8 +474,8 @@ private function queryVector(string $input): array
+     }
+ 
+     /**
+-     * @param array<int, 'core'|'convergence'> $primaryRegions
+-     * @return array{list<int>, array<int, 'core'|'convergence'>, list<ContextIntelligenceAnalysis>}
++     * @param array<int, 'core'|'convergence'|'context'> $primaryRegions
++     * @return array{list<int>, array<int, 'core'|'convergence'|'context'>, list<ContextIntelligenceAnalysis>}
+      */
+     private function analyzePrimaryEvidence(int $documentId, array $queryVector, array $primaryRegions): array
+     {
+diff --git a/app/Application/Query/DocumentQueryResult.php b/app/Application/Query/DocumentQueryResult.php
+index 9e4a38d..cc4b9fd 100644
+--- a/app/Application/Query/DocumentQueryResult.php
++++ b/app/Application/Query/DocumentQueryResult.php
+@@ -13,7 +13,7 @@
+      * @param list<string> $routingPoints
+      * @param list<string> $limitations
+      * @param list<ContextIntelligenceAnalysis> $contextIntelligenceAnalyses
+-     * @param array<string, 'core'|'convergence'> $evidenceSelection
++     * @param array<string, 'core'|'convergence'|'context'> $evidenceSelection
+      */
+     public function __construct(
+         public InputUnderstanding $understanding,
+@@ -46,6 +46,10 @@ public function toArray(): array
+                     $this->evidenceSelection,
+                     static fn (string $region): bool => $region === 'core'
+                 ))),
++                'context_evidence_ids' => array_values(array_keys(array_filter(
++                    $this->evidenceSelection,
++                    static fn (string $region): bool => $region === 'context'
++                ))),
+                 'convergence_evidence_ids' => array_values(array_keys(array_filter(
+                     $this->evidenceSelection,
+                     static fn (string $region): bool => $region === 'convergence'
+diff --git a/app/Application/Query/DocumentQueryService.php b/app/Application/Query/DocumentQueryService.php
+index aa6f2d8..26c702d 100644
+--- a/app/Application/Query/DocumentQueryService.php
++++ b/app/Application/Query/DocumentQueryService.php
+@@ -208,42 +208,21 @@ private function consolidateGlobalPrimaryContext(QueryContext $context): QueryCo
+         $globalAnalysis = $this->contextIntelligenceEngine
+             ->analyze($globalCandidates)
+             ->forGlobalStage();
+-        $globalCore = $globalAnalysis->coreCandidates !== []
+-            ? $globalAnalysis->coreCandidates
+-            : $globalAnalysis->convergenceCandidates;
+-        $globalAuxiliaryConvergence = $globalAnalysis->coreCandidates !== []
+-            ? $globalAnalysis->convergenceCandidates
+-            : [];
+-        $globalContextCandidates = [...$globalCore, ...$globalAuxiliaryConvergence];
+-        $eligiblePrimaryIds = array_fill_keys(array_map(
+-            static fn (ContextCandidate $candidate): int => $candidate->evidenceId,
+-            $globalContextCandidates
+-        ), true);
+         $globalSelectionByInternalId = [];
+-
+-        foreach ($globalAnalysis->coreCandidates as $candidate) {
+-            $globalSelectionByInternalId[$candidate->evidenceId] = 'core';
+-        }
+-
+-        foreach ($globalAnalysis->convergenceCandidates as $candidate) {
+-            $globalSelectionByInternalId[$candidate->evidenceId] = 'convergence';
++        foreach ($globalAnalysis->coreCandidates as $candidate) $globalSelectionByInternalId[$candidate->evidenceId] = 'core';
++        foreach ($globalAnalysis->convergenceCandidates as $candidate) $globalSelectionByInternalId[$candidate->evidenceId] = 'convergence';
++        $admittedIds = [];
++        foreach ($context->contextIntelligenceAnalyses as $analysis) {
++            if ($analysis->stage !== 'hierarchical') continue;
++            foreach ([...$analysis->coreCandidates, ...$analysis->convergenceCandidates] as $candidate) $admittedIds[$candidate->evidenceId] = true;
+         }
+-
+-        $knownPrimaryIds = array_fill_keys(array_keys($candidateById), true);
+-        $evidences = array_values(array_filter(
+-            $context->evidences,
+-            static fn (RetrievedEvidence $evidence): bool => !isset($knownPrimaryIds[$evidence->id])
+-                || isset($eligiblePrimaryIds[$evidence->id])
+-        ));
+-        $retainedPublicIds = array_fill_keys(array_map(
+-            static fn (RetrievedEvidence $evidence): string => $evidence->publicId,
+-            $evidences
+-        ), true);
+-        $evidenceSelection = array_intersect_key($context->evidenceSelection, $retainedPublicIds);
+-
++        $evidences = $context->evidences;
++        $evidenceSelection = $context->evidenceSelection;
+         foreach ($evidences as $evidence) {
+             if (isset($globalSelectionByInternalId[$evidence->id])) {
+                 $evidenceSelection[$evidence->publicId] = $globalSelectionByInternalId[$evidence->id];
++            } elseif (isset($admittedIds[$evidence->id])) {
++                $evidenceSelection[$evidence->publicId] = 'context';
+             }
+         }
+ 
+diff --git a/app/Application/Query/QueryContext.php b/app/Application/Query/QueryContext.php
+index fd97b0a..ffacdc5 100644
+--- a/app/Application/Query/QueryContext.php
++++ b/app/Application/Query/QueryContext.php
+@@ -14,7 +14,7 @@
+      * @param list<string> $limitations
+      * @param list<array{project_id: int, project_name: string, response_profile: string, documents: list<string>}> $responseProfiles
+      * @param list<ContextIntelligenceAnalysis> $contextIntelligenceAnalyses
+-     * @param array<string, 'core'|'convergence'> $evidenceSelection
++     * @param array<string, 'core'|'convergence'|'context'> $evidenceSelection
+      * @param list<string> $supplementaryInstructions
+      */
+     public function __construct(
+@@ -39,7 +39,7 @@ public function __construct(
+ 
+             $region = $this->evidenceSelection[$evidence->publicId] ?? 'core';
+ 
+-            if (!in_array($region, ['core', 'convergence'], true)) {
++            if (!in_array($region, ['core', 'convergence', 'context'], true)) {
+                 throw new QueryException('A eleição determinística da evidência está incompleta.');
+             }
+         }
+diff --git a/app/Infrastructure/Ai/QueryAnswerProvider.php b/app/Infrastructure/Ai/QueryAnswerProvider.php
+index 17c19b7..29ad69c 100644
+--- a/app/Infrastructure/Ai/QueryAnswerProvider.php
++++ b/app/Infrastructure/Ai/QueryAnswerProvider.php
+@@ -28,7 +28,7 @@ final class QueryAnswerProvider implements QueryAnswerProviderInterface
+ 
+ Trate o campo input como uma consulta independente e autossuficiente. Não suponha rodadas anteriores, memória conversacional ou contexto externo. Toda resposta permanece limitada às primary_evidences recuperadas exclusivamente para a consulta atual.
+ 
+-As evidências primárias recebidas foram recuperadas deterministicamente pelo fluxo local e formam o conjunto disponível para a resposta. Você não pode substituí-las por conhecimento externo. Use somente as evidências que contribuam efetivamente para responder ao input: toda evidência utilizada deve possuir citação visível, e toda evidência disponível que não for incorporada ao texto deve ser omitida de [used_evidence_ids]. Evidências com [selection_region] igual a core têm precedência; evidências com [selection_region] igual a [convergence] podem complementar a análise quando seu conteúdo contribuir sem forçar relações. Organize a resposta em parágrafos com a mesma semântica das evidências, evitando contextos independentes que comprometam a conexão natural da resposta final. Quando duas ou mais evidências sustentarem partes complementares do mesmo raciocínio, conecte essas partes em uma construção contínua e mantenha cada citação junto da afirmação correspondente. Quando sustentarem a mesma conclusão, formule-a uma única vez e reúna junto dela as citações aplicáveis. A fluidez da redação não autoriza novas conclusões, causalidade, equivalência, oposição, complementaridade ou relação cognitiva não demonstrada pelos textos. Use exclusivamente os identificadores recebidos em [available_evidence_ids].
++Evidências com selection_region context foram admitidas no CIE inicial e permanecem como contexto de apoio, sem serem promovidas ao núcleo ou à convergência global. Use-as somente quando sustentarem diretamente a pergunta, com as mesmas verificações de citação. As evidências primárias recebidas foram recuperadas deterministicamente pelo fluxo local e formam o conjunto disponível para a resposta. Você não pode substituí-las por conhecimento externo. Use somente as evidências que contribuam efetivamente para responder ao input: toda evidência utilizada deve possuir citação visível, e toda evidência disponível que não for incorporada ao texto deve ser omitida de [used_evidence_ids]. Evidências com [selection_region] igual a core têm precedência; evidências com [selection_region] igual a [convergence] podem complementar a análise quando seu conteúdo contribuir sem forçar relações. Organize a resposta em parágrafos com a mesma semântica das evidências, evitando contextos independentes que comprometam a conexão natural da resposta final. Quando duas ou mais evidências sustentarem partes complementares do mesmo raciocínio, conecte essas partes em uma construção contínua e mantenha cada citação junto da afirmação correspondente. Quando sustentarem a mesma conclusão, formule-a uma única vez e reúna junto dela as citações aplicáveis. A fluidez da redação não autoriza novas conclusões, causalidade, equivalência, oposição, complementaridade ou relação cognitiva não demonstrada pelos textos. Use exclusivamente os identificadores recebidos em [available_evidence_ids].
+ 
+ A aceitação formal de um identificador não equivale ao uso da evidência. Cada ID incluído em [used_evidence_ids] deve aparecer citado na frase ou no parágrafo que explica sua contribuição, e [used_evidence_ids] deve listar exatamente as evidências citadas no texto. Desenvolva primeiro as conclusões sustentadas pelo núcleo e integre as convergências pertinentes explicando, conforme seu conteúdo literal, como reforçam, contextualizam, delimitam ou contrapõem essas conclusões. Não invente uma relação para acomodar uma evidência. É proibido satisfazer o contrato apenas devolvendo IDs, agrupando marcadores sem análise ou acrescentando ao fim uma lista intitulada "Evidências", "Fontes" ou equivalente.
+ 
+@@ -108,12 +108,15 @@ public function answer(
+         );
+         $coreEvidenceIds = [];
+         $convergenceEvidenceIds = [];
++        $contextEvidenceIds = [];
+ 
+         foreach ($context->evidences as $evidence) {
+             $region = $context->evidenceSelection[$evidence->publicId] ?? 'core';
+ 
+             if ($region === 'convergence') {
+                 $convergenceEvidenceIds[] = $evidence->publicId;
++            } elseif ($region === 'context') {
++                $contextEvidenceIds[] = $evidence->publicId;
+             } else {
+                 $coreEvidenceIds[] = $evidence->publicId;
+             }
+@@ -129,6 +132,7 @@ public function answer(
+                     'available_evidence_ids' => $availableEvidenceIds,
+                     'core_evidence_ids' => $coreEvidenceIds,
+                     'convergence_evidence_ids' => $convergenceEvidenceIds,
++                    'context_evidence_ids' => $contextEvidenceIds,
+                 ],
+                 'primary_evidences' => array_map(
+                     fn (RetrievedEvidence $evidence): array => [
+diff --git a/docs/14_CONTEXT_INTELLIGENCE_ENGINE.md b/docs/14_CONTEXT_INTELLIGENCE_ENGINE.md
+index 14a2166..b67522c 100644
+--- a/docs/14_CONTEXT_INTELLIGENCE_ENGINE.md
++++ b/docs/14_CONTEXT_INTELLIGENCE_ENGINE.md
+@@ -1,5 +1,7 @@
+ # Context Intelligence Engine (CIE)
+ 
++> Atualização de 07/12/2026: o papel estatístico global é distinto do contexto disponível. Núcleo e convergência admitidos inicialmente são preservados como apoio `context` quando perderem prioridade depois; as fórmulas abaixo não mudam. Consulte [o contrato de preservação](20_PRESERVACAO_DE_CONTEXTO.md).
++
+ ## Objetivo
+ 
+ O Context Intelligence Engine é a camada matemática entre a recuperação vetorial e as camadas cognitivas do EVA. O Retriever calcula cosine contra toda a população primária elegível, ordena globalmente e aplica a fronteira query-local κq. O CIE recebe somente depois a população estatisticamente legitimada e preserva suas regras de média, desvio padrão e CV.
+diff --git a/philosophy/04_CONTEXT_INTELLIGENCE_ENGINE.md b/philosophy/04_CONTEXT_INTELLIGENCE_ENGINE.md
+index 9304987..2ae9765 100644
+--- a/philosophy/04_CONTEXT_INTELLIGENCE_ENGINE.md
++++ b/philosophy/04_CONTEXT_INTELLIGENCE_ENGINE.md
+@@ -1,5 +1,7 @@
+ # Context Intelligence Engine — fronteiras query-local e consolidação global
+ 
++> Atualização de 07/12/2026: o papel estatístico global é distinto do contexto disponível. Núcleo e convergência admitidos inicialmente são preservados como apoio `context` quando perderem prioridade depois; as fórmulas abaixo não mudam. Consulte [o contrato de preservação](../docs/20_PRESERVACAO_DE_CONTEXTO.md).
++
+ **Estado:** mecanismo implementado; ganho comparativo ainda não demonstrado
+ **Atualização:** 8 de agosto de 2026
+ **English:** [Context Intelligence Engine — query-local boundaries and global consolidation](en/04_CONTEXT_INTELLIGENCE_ENGINE.md)
+diff --git a/tests/ContextIntelligenceIntegrationTest.php b/tests/ContextIntelligenceIntegrationTest.php
+index 67db239..d0a9f66 100644
+--- a/tests/ContextIntelligenceIntegrationTest.php
++++ b/tests/ContextIntelligenceIntegrationTest.php
+@@ -168,9 +168,9 @@ public function answer(string $input, QueryContext $context, array $validationFe
+         'A integração não formou o núcleo superior diretamente sobre as evidências primárias.'
+     );
+     assertContextIntegration(
+-        array_column($context->evidences, 'id') === [$evidenceIds[1]]
++        array_column($context->evidences, 'id') === [$evidenceIds[1], $evidenceIds[2]]
+             && ($context->evidenceSelection[$context->evidences[0]->publicId] ?? null) === 'core',
+-        'Somente o núcleo superior deveria seguir para os cálculos primários posteriores.'
++        'O núcleo segue nos cálculos e a convergência admitida permanece como contexto de apoio.'
+     );
+     assertContextIntegration(
+         $primaryCoreAnalysis?->stage === 'primary'
+@@ -190,7 +190,7 @@ public function answer(string $input, QueryContext $context, array $validationFe
+     $payload = $result->toArray();
+ 
+     assertContextIntegration($answerProvider->calls === 1, 'A resposta integrada deveria executar uma vez.');
+-    assertContextIntegration(count($result->usedEvidences) === 1, 'A resposta não respeitou o núcleo global consolidado.');
++    assertContextIntegration(count($result->usedEvidences) === 2, 'A resposta não respeitou o núcleo global consolidado.');
+     assertContextIntegration(
+         ($payload['context_intelligence'][0]['selected_region'] ?? null) === 'core'
+             && ($payload['context_intelligence'][0]['candidate_count'] ?? null) === 5
+@@ -203,6 +203,7 @@ public function answer(string $input, QueryContext $context, array $validationFe
+             && ($payload['evidences_used'][0]['selection_region'] ?? null) === 'core',
+         'A API não expôs a análise transitória e os papéis eleitos esperados.'
+     );
++    assertContextIntegration(($payload['evidence_selection']['context_evidence_ids'] ?? []) === [sprintf('EVA-E%06d', $evidenceIds[2])], 'A fonte de apoio deve manter um papel separado do núcleo global.');
+     assertContextIntegration($embeddingProvider->calls === 1, 'Consultas idênticas devem reutilizar o embedding transitório.');
+ 
+     $globalDocumentIds = [];
+@@ -279,8 +280,8 @@ public function answer(string $input, QueryContext $context, array $validationFe
+         'O CIE global deve preservar o corte em core e classificar toda a faixa entre a média e média mais desvio padrão como convergência.'
+     );
+     assertContextIntegration(
+-        array_column($globalResult->usedEvidences, 'id') === array_slice($globalEvidenceIds, 0, 3)
+-            && array_values($globalResult->evidenceSelection) === ['core', 'convergence', 'convergence'],
++        array_column($globalResult->usedEvidences, 'id') === $globalEvidenceIds
++            && array_values($globalResult->evidenceSelection) === ['core', 'convergence', 'convergence', 'context', 'context'],
+         'O contexto final deve acrescentar a convergência após o núcleo sem promover seus papéis.'
+     );
+ } finally {
+diff --git a/tests/QueryTest.php b/tests/QueryTest.php
+index 22af3cb..9a23d73 100644
+--- a/tests/QueryTest.php
++++ b/tests/QueryTest.php
+@@ -565,12 +565,15 @@ public function answer(string $input, QueryContext $context, array $validationFe
+     $globalAnalysis = $globalAnalyses[0] ?? null;
+     $expectedGlobalContextIds = $globalAnalysis === null
+         ? []
+-        : array_column($globalAnalysis->selectedCandidates, 'evidenceId');
++        : array_column([...$globalAnalysis->coreCandidates, ...$globalAnalysis->convergenceCandidates], 'evidenceId');
+     sort($expectedGlobalContextIds);
+-    $actualAnalyzedIds = array_values(array_filter(
+-        array_column($relationalResult->usedEvidences, 'id'),
+-        static fn (int $evidenceId): bool => isset($knownLocalNucleusIds[$evidenceId])
+-    ));
++    $actualAnalyzedIds = array_map(
++        static fn ($evidence): int => $evidence->id,
++        array_values(array_filter($relationalResult->usedEvidences,
++            static fn ($evidence): bool => isset($knownLocalNucleusIds[$evidence->id])
++                && ($relationalResult->evidenceSelection[$evidence->publicId] ?? 'core') !== 'context'
++        ))
++    );
+     sort($actualAnalyzedIds);
+ 
+     assertQuery(
+diff --git a/tests/ContextPreservationTest.php b/tests/ContextPreservationTest.php
+new file mode 100644
+--- /dev/null
++++ b/tests/ContextPreservationTest.php
+@@ -0,0 +1,301 @@
++<?php
++
++declare(strict_types=1);
++
++use Eva\Application\Cognitive\EmbeddingBatchResult;
++use Eva\Application\Cognitive\EmbeddingProviderInterface;
++use Eva\Application\Cognitive\EmbeddingVector;
++use Eva\Application\Query\DocumentContextRetriever;
++use Eva\Application\Query\DocumentQueryService;
++use Eva\Application\Query\GeneratedAnswer;
++use Eva\Application\Query\QueryAnswerProviderInterface;
++use Eva\Application\Query\QueryContext;
++use Eva\Infrastructure\Database\Connection;
++
++spl_autoload_register(static function(string $class):void {
++    if(str_starts_with($class,'Eva\\')) {
++        $file=dirname(__DIR__).'/app/'.str_replace('\\','/',substr($class,4)).'.php';
++        if(is_file($file)) require $file;
++    }
++});
++$database=new PDO('sqlite::memory:',null,null,[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);
++$database->sqliteCreateFunction('CHAR_LENGTH',static fn(string $value):int=>mb_strlen($value,'UTF-8'));
++$database->exec("CREATE TABLE documents(id INTEGER PRIMARY KEY,public_id TEXT,title TEXT,original_name TEXT,format TEXT,source_hash TEXT,status TEXT);
++CREATE TABLE document_nodes(id INTEGER PRIMARY KEY,document_id INTEGER,node_type TEXT,title TEXT,structural_path TEXT,depth INTEGER,sort_order INTEGER,content TEXT,source_reference TEXT,source_hash TEXT);
++CREATE TABLE evidences(id INTEGER PRIMARY KEY,public_id TEXT,document_id INTEGER,node_id INTEGER,evidence_class TEXT,evidence_type TEXT,content TEXT,source_hash TEXT,status TEXT);
++CREATE TABLE evidence_embeddings(id INTEGER PRIMARY KEY,evidence_id INTEGER,model TEXT,dimensions INTEGER,vector_data TEXT,content_hash TEXT);");
++$assertions = 0;
++
++function assertContextIntegration(bool $condition, string $message): void
++{
++    global $assertions;
++    $assertions++;
++
++    if (!$condition) {
++        throw new RuntimeException($message);
++    }
++}
++
++final class ContextIntegrationEmbeddingProvider implements EmbeddingProviderInterface
++{
++    public int $calls = 0;
++
++    public function model(): string
++    {
++        return 'fake-cie-integration-v1';
++    }
++
++    public function embed(array $units): EmbeddingBatchResult
++    {
++        $this->calls++;
++
++        if (count($units) !== 1 || !str_starts_with($units[0]->evidencePublicId, 'EVA-Q')) {
++            throw new RuntimeException('A integração esperava somente o embedding transitório da consulta.');
++        }
++
++        return new EmbeddingBatchResult([
++            new EmbeddingVector(
++                $units[0]->evidencePublicId,
++                $this->model(),
++                [1.0, 0.0],
++                $units[0]->contentHash
++            ),
++        ], 1);
++    }
++}
++
++final class ContextIntegrationAnswerProvider implements QueryAnswerProviderInterface
++{
++    public int $calls = 0;
++
++    public function model(): string
++    {
++        return 'fake-cie-answer-v1';
++    }
++
++    public function answer(string $input, QueryContext $context, array $validationFeedback): GeneratedAnswer
++    {
++        $this->calls++;
++        $ids = array_map(static fn ($evidence): string => $evidence->publicId, $context->evidences);
++        $citations = implode(' ', array_map(static fn (string $id): string => '[' . $id . ']', $ids));
++
++        return new GeneratedAnswer(
++            'Resposta baseada no núcleo e na convergência complementar ' . $citations . '.',
++            $ids
++        );
++    }
++}
++
++$database->beginTransaction();
++
++try {
++    $hash = hash('sha256', 'cie-integration-document');
++    $statement = $database->prepare(
++        "INSERT INTO documents
++            (public_id, title, original_name, format, source_hash, status)
++         VALUES (:public_id, :title, :original_name, 'markdown', :source_hash, 'ready')"
++    );
++    $statement->execute([
++        'public_id' => 'pending-' . bin2hex(random_bytes(6)),
++        'title' => 'Documento simples do CIE',
++        'original_name' => 'cie-distribution.md',
++        'source_hash' => $hash,
++    ]);
++    $documentId = (int) $database->lastInsertId();
++    $documentPublicId = sprintf('EVA-D%06d', $documentId);
++    $statement = $database->prepare('UPDATE documents SET public_id = :public_id WHERE id = :id');
++    $statement->execute(['public_id' => $documentPublicId, 'id' => $documentId]);
++
++    $nodeStatement = $database->prepare(
++        'INSERT INTO document_nodes
++            (document_id, node_type, title, structural_path, depth, sort_order, content, source_reference, source_hash)
++         VALUES
++            (:document_id, :node_type, :title, :structural_path, 1, :sort_order, :content, :source_reference, :source_hash)'
++    );
++    $evidenceStatement = $database->prepare(
++        "INSERT INTO evidences
++            (public_id, document_id, node_id, evidence_class, evidence_type, content, source_hash, status)
++         VALUES
++            (:public_id, :document_id, :node_id, 'primary', 'node_content', :content, :source_hash, 'validated')"
++    );
++    $embeddingStatement = $database->prepare(
++        'INSERT INTO evidence_embeddings
++            (evidence_id, model, dimensions, vector_data, content_hash)
++         VALUES
++            (:evidence_id, :model, 2, :vector_data, :content_hash)'
++    );
++    $primarySimilarities = [0.4, 0.9, 0.6, 0.3, 0.1];
++    $evidenceIds = [];
++
++    foreach ($primarySimilarities as $index => $primarySimilarity) {
++        $content = sprintf('Unidade simples %d para validar a distribuição do contexto.', $index + 1);
++        $nodeHash = hash('sha256', $content);
++        $nodeStatement->execute([
++            'document_id' => $documentId,
++            'node_type' => 'paragraph',
++            'title' => 'Unidade ' . ($index + 1),
++            'structural_path' => '/unidade-' . ($index + 1),
++            'sort_order' => $index + 1,
++            'content' => $content,
++            'source_reference' => 'linha ' . ($index + 1),
++            'source_hash' => $nodeHash,
++        ]);
++        $nodeId = (int) $database->lastInsertId();
++        $evidenceStatement->execute([
++            'public_id' => 'pending-' . bin2hex(random_bytes(6)),
++            'document_id' => $documentId,
++            'node_id' => $nodeId,
++            'content' => $content,
++            'source_hash' => $nodeHash,
++        ]);
++        $evidenceId = (int) $database->lastInsertId();
++        $evidencePublicId = sprintf('EVA-E%06d', $evidenceId);
++        $database->prepare('UPDATE evidences SET public_id = :public_id WHERE id = :id')
++            ->execute(['public_id' => $evidencePublicId, 'id' => $evidenceId]);
++        $embeddingStatement->execute([
++            'evidence_id' => $evidenceId,
++            'model' => 'fake-cie-integration-v1',
++            'vector_data' => json_encode([
++                $primarySimilarity,
++                sqrt(1 - ($primarySimilarity * $primarySimilarity)),
++            ], JSON_THROW_ON_ERROR),
++            'content_hash' => $nodeHash,
++        ]);
++        $evidenceIds[] = $evidenceId;
++    }
++
++    $embeddingProvider = new ContextIntegrationEmbeddingProvider();
++    $retriever = new DocumentContextRetriever($database, $embeddingProvider);
++    $context = $retriever->retrieve($documentId, 'Explique a distribuição estatística.', 8, 0);
++    $analysis = $context->contextIntelligenceAnalyses[0] ?? null;
++    $primaryCoreAnalysis = $context->contextIntelligenceAnalyses[1] ?? null;
++
++    assertContextIntegration($analysis !== null, 'A recuperação semântica não produziu análise do CIE.');
++    assertContextIntegration(abs($analysis->mean - 0.46) < 1e-12, 'A integração alterou a média primária esperada.');
++    assertContextIntegration($analysis->selectedRegion === 'core', 'A integração não selecionou o núcleo.');
++    assertContextIntegration(
++        array_column($analysis->coreCandidates, 'evidenceId') === [$evidenceIds[1]],
++        'A integração não formou o núcleo superior diretamente sobre as evidências primárias.'
++    );
++    assertContextIntegration(
++        array_column($context->evidences, 'id') === [$evidenceIds[1], $evidenceIds[2]]
++            && ($context->evidenceSelection[$context->evidences[0]->publicId] ?? null) === 'core',
++        'O núcleo segue nos cálculos e a convergência admitida permanece como contexto de apoio.'
++    );
++    assertContextIntegration(
++        $primaryCoreAnalysis?->stage === 'primary'
++            && $primaryCoreAnalysis->sourceRegion === 'core'
++            && array_column($primaryCoreAnalysis->coreCandidates, 'evidenceId') === [$evidenceIds[1]]
++            && count($context->contextIntelligenceAnalyses) === 2,
++        'A análise primária posterior não permaneceu auditável.'
++    );
++    assertContextIntegration(
++        $analysis->documentId === $documentPublicId && $analysis->documentTitle === 'Documento simples do CIE',
++        'A análise auditável perdeu a identidade do documento.'
++    );
++
++    $answerProvider = new ContextIntegrationAnswerProvider();
++    $result = (new DocumentQueryService($retriever, $answerProvider))
++        ->query($documentId, 'Explique a distribuição estatística.', 8, 0);
++    $payload = $result->toArray();
++
++    assertContextIntegration($answerProvider->calls === 1, 'A resposta integrada deveria executar uma vez.');
++    assertContextIntegration(count($result->usedEvidences) === 2, 'A resposta não respeitou o núcleo global consolidado.');
++    assertContextIntegration(
++        ($payload['context_intelligence'][0]['selected_region'] ?? null) === 'core'
++            && ($payload['context_intelligence'][0]['candidate_count'] ?? null) === 5
++            && ($payload['context_intelligence'][0]['retrieval_boundary']['hierarchical_candidate_count'] ?? null) === 5
++            && ($payload['context_intelligence'][1]['stage'] ?? null) === 'primary'
++            && ($payload['context_intelligence'][1]['source_region'] ?? null) === 'core'
++            && ($payload['context_intelligence'][2]['stage'] ?? null) === 'global'
++            && ($payload['context_intelligence'][2]['candidate_count'] ?? null) === 1
++            && ($payload['evidence_selection']['core_evidence_ids'] ?? []) === [$context->evidences[0]->publicId]
++            && ($payload['evidences_used'][0]['selection_region'] ?? null) === 'core',
++        'A API não expôs a análise transitória e os papéis eleitos esperados.'
++    );
++    assertContextIntegration(($payload['evidence_selection']['context_evidence_ids'] ?? []) === [sprintf('EVA-E%06d', $evidenceIds[2])], 'A fonte de apoio deve manter um papel separado do núcleo global.');
++    assertContextIntegration($embeddingProvider->calls === 1, 'Consultas idênticas devem reutilizar o embedding transitório.');
++
++    $globalDocumentIds = [];
++    $globalEvidenceIds = [];
++    $globalSimilarities = [0.9, 0.7, 0.6, 0.1, 0.1];
++    $documentStatement = $database->prepare(
++        "INSERT INTO documents
++            (public_id, title, original_name, format, source_hash, status)
++         VALUES (:public_id, :title, :original_name, 'markdown', :source_hash, 'ready')"
++    );
++
++    foreach ($globalSimilarities as $index => $similarity) {
++        $content = sprintf('Registro documental controlado %d.', $index + 1);
++        $contentHash = hash('sha256', $content);
++        $documentStatement->execute([
++            'public_id' => 'pending-' . bin2hex(random_bytes(6)),
++            'title' => 'Documento global ' . ($index + 1),
++            'original_name' => 'global-' . ($index + 1) . '.md',
++            'source_hash' => $contentHash,
++        ]);
++        $globalDocumentId = (int) $database->lastInsertId();
++        $database->prepare('UPDATE documents SET public_id = :public_id WHERE id = :id')->execute([
++            'public_id' => sprintf('EVA-D%06d', $globalDocumentId),
++            'id' => $globalDocumentId,
++        ]);
++        $nodeStatement->execute([
++            'document_id' => $globalDocumentId,
++            'node_type' => 'paragraph',
++            'title' => 'Registro ' . ($index + 1),
++            'structural_path' => '/registro-' . ($index + 1),
++            'sort_order' => 1,
++            'content' => $content,
++            'source_reference' => 'registro ' . ($index + 1),
++            'source_hash' => $contentHash,
++        ]);
++        $nodeId = (int) $database->lastInsertId();
++        $evidenceStatement->execute([
++            'public_id' => 'pending-' . bin2hex(random_bytes(6)),
++            'document_id' => $globalDocumentId,
++            'node_id' => $nodeId,
++            'content' => $content,
++            'source_hash' => $contentHash,
++        ]);
++        $globalEvidenceId = (int) $database->lastInsertId();
++        $database->prepare('UPDATE evidences SET public_id = :public_id WHERE id = :id')->execute([
++            'public_id' => sprintf('EVA-E%06d', $globalEvidenceId),
++            'id' => $globalEvidenceId,
++        ]);
++        $embeddingStatement->execute([
++            'evidence_id' => $globalEvidenceId,
++            'model' => 'fake-cie-integration-v1',
++            'vector_data' => json_encode([
++                $similarity,
++                sqrt(1 - ($similarity * $similarity)),
++            ], JSON_THROW_ON_ERROR),
++            'content_hash' => $contentHash,
++        ]);
++        $globalDocumentIds[] = $globalDocumentId;
++        $globalEvidenceIds[] = $globalEvidenceId;
++    }
++
++    $globalResult = (new DocumentQueryService($retriever, new ContextIntegrationAnswerProvider()))
++        ->queryDocuments($globalDocumentIds, 'Explique a doutrina comparada.', 8, 0);
++    $globalAnalysis = array_values(array_filter(
++        $globalResult->contextIntelligenceAnalyses,
++        static fn ($analysis): bool => $analysis->stage === 'global'
++    ))[0] ?? null;
++
++    assertContextIntegration(
++        $globalAnalysis !== null
++            && array_column($globalAnalysis->coreCandidates, 'evidenceId') === [$globalEvidenceIds[0]]
++            && array_column($globalAnalysis->convergenceCandidates, 'evidenceId') === array_slice($globalEvidenceIds, 1, 2)
++            && array_column($globalAnalysis->discardedCandidates, 'evidenceId') === array_slice($globalEvidenceIds, 3),
++        'O CIE global deve preservar o corte em core e classificar toda a faixa entre a média e média mais desvio padrão como convergência.'
++    );
++    assertContextIntegration(
++        array_column($globalResult->usedEvidences, 'id') === $globalEvidenceIds
++            && array_values($globalResult->evidenceSelection) === ['core', 'convergence', 'convergence', 'context', 'context'],
++        'O contexto final deve acrescentar a convergência após o núcleo sem promover seus papéis.'
++    );
++} finally {
++    $database->rollBack();
++}
++
++echo sprintf("Integração do CIE validada com %d asserções e zero chamadas externas.\n", $assertions);
+diff --git a/docs/20_PRESERVACAO_DE_CONTEXTO.md b/docs/20_PRESERVACAO_DE_CONTEXTO.md
+new file mode 100644
+--- /dev/null
++++ b/docs/20_PRESERVACAO_DE_CONTEXTO.md
+@@ -0,0 +1,13 @@
++# Preservação de contexto admitido pelo EVA
++
++Correção local de 07/12/2026, incorporada ao EVA Lite 1.2.0.
++
++A admissão de contexto ocorre sobre a população completa legitimada por Kappa query-local: núcleo e convergência do CIE inicial permanecem disponíveis. Kappa/CIE primário e CIE global continuam com suas fórmulas, fronteiras e análises, refinando a prioridade. Uma fonte admitida inicialmente não desaparece apenas por perder prioridade quando a mesma distribuição é recalculada sobre um subconjunto.
++
++O contrato passa a distinguir `core`, `convergence` e `context`. Os dois primeiros são papéis estatísticos globais, sem alterações de média, desvio padrão, tolerância ou Kappa. `context` é apoio admitido inicialmente que não integra essas regiões globais. Ele não é promovido artificialmente ao núcleo ou à convergência. Todos os registros seguem sujeitos à fundamentação literal, às citações, à origem e à escolha do subconjunto efetivamente utilizado pela IA.
++
++Não há mínimo, máximo, bônus temático ou regra por modalidade. Fontes abaixo da admissão inicial não são acrescentadas por esta correção; âncoras diretas existentes continuam sujeitas às suas rotas próprias. O custo pode aumentar conforme a quantidade de contexto admitido; não há promessa de redução fixa de tokens.
++
++No chatbot, a pergunta atual continua pesquisada isoladamente e também em uma busca contextualizada pela última rodada completa. Cada busca tem sua própria população e estatísticas; scores de consultas diferentes não são misturados. A última rodada é obrigatória na geração e revisão, com recency_level 1. Rodadas anteriores conservam a distância cronológica real, são recuperadas na sessão e não recebem pesos artificiais de recência. O EVA completo mantém seu contrato de consultas independentes; esta camada conversacional pertence ao Lite.
++
++Verificações sem configuração real: `php tests/ContextPreservationTest.php` cobre o recuperador e a geração validados em SQLite em memória, incluindo fontes de apoio locais e globais. O Lite verifica fórmulas contra as classes reais do core, nove distribuições de regressão capturadas e preservação obrigatória da rodada anterior. A integração não carrega o .env do core nem acessa o banco operacional.

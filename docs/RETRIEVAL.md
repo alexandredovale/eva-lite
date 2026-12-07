@@ -1,6 +1,6 @@
-# Core-aligned retrieval - EVA Lite 1.1.1
+# Core-aligned retrieval - EVA Lite 1.2.0
 
-The normative reference is EVA's `QueryLocalKappaDetector`, `ContextIntelligenceEngine`, `DocumentContextRetriever::loadSemanticEvidence/analyzePrimaryEvidence` and `DocumentQueryService::consolidateGlobalPrimaryContext`. This correction was checked against local core commit `e5d97d2163877408f5cbb7a75c3253450dbaee19`.
+See [context preservation](CONTEXT-PRESERVATION.md) for the 1.2.0 admission/priority correction. The normative mathematical reference is EVA's `QueryLocalKappaDetector`, `ContextIntelligenceEngine`, `DocumentContextRetriever::loadSemanticEvidence/analyzePrimaryEvidence` and `DocumentQueryService::consolidateGlobalPrimaryContext`. This correction was checked against local core commit `e5d97d2163877408f5cbb7a75c3253450dbaee19`.
 
 For the Lite's single official Markdown corpus, `chat_eva_select()` preserves the core statistical sequence:
 

@@ -1,0 +1,2632 @@
+[
+  {
+    "case": "comparison-Q1",
+    "population": [
+      {
+        "index": 2,
+        "similarity": 0.5552930639776261
+      },
+      {
+        "index": 25,
+        "similarity": 0.4946536107083296
+      },
+      {
+        "index": 1,
+        "similarity": 0.4904972487523771
+      },
+      {
+        "index": 10,
+        "similarity": 0.47755082444854613
+      },
+      {
+        "index": 70,
+        "similarity": 0.4753713158491315
+      },
+      {
+        "index": 11,
+        "similarity": 0.47118343567837967
+      },
+      {
+        "index": 37,
+        "similarity": 0.4646706352648588
+      },
+      {
+        "index": 45,
+        "similarity": 0.4580625579554707
+      },
+      {
+        "index": 19,
+        "similarity": 0.45680521840339905
+      },
+      {
+        "index": 20,
+        "similarity": 0.4564302779877555
+      },
+      {
+        "index": 34,
+        "similarity": 0.45603541293830197
+      },
+      {
+        "index": 30,
+        "similarity": 0.452645036229863
+      },
+      {
+        "index": 12,
+        "similarity": 0.4522644052265601
+      },
+      {
+        "index": 22,
+        "similarity": 0.4497309619352919
+      },
+      {
+        "index": 71,
+        "similarity": 0.44944114995065687
+      },
+      {
+        "index": 36,
+        "similarity": 0.4463017686533272
+      },
+      {
+        "index": 40,
+        "similarity": 0.4417417463872425
+      },
+      {
+        "index": 67,
+        "similarity": 0.44084648022405476
+      },
+      {
+        "index": 3,
+        "similarity": 0.44083788566986926
+      },
+      {
+        "index": 23,
+        "similarity": 0.4379500120829027
+      },
+      {
+        "index": 9,
+        "similarity": 0.436970949574252
+      },
+      {
+        "index": 15,
+        "similarity": 0.43548744310980414
+      },
+      {
+        "index": 6,
+        "similarity": 0.4322334504987149
+      },
+      {
+        "index": 13,
+        "similarity": 0.4313619672915577
+      },
+      {
+        "index": 17,
+        "similarity": 0.43051421883238
+      },
+      {
+        "index": 24,
+        "similarity": 0.4301889814372041
+      },
+      {
+        "index": 63,
+        "similarity": 0.42845981727907034
+      },
+      {
+        "index": 46,
+        "similarity": 0.42695146907321896
+      },
+      {
+        "index": 18,
+        "similarity": 0.42661050679305146
+      },
+      {
+        "index": 47,
+        "similarity": 0.4265285889129976
+      },
+      {
+        "index": 54,
+        "similarity": 0.42560095141620485
+      },
+      {
+        "index": 56,
+        "similarity": 0.4214074186830401
+      },
+      {
+        "index": 26,
+        "similarity": 0.4209321907845621
+      },
+      {
+        "index": 50,
+        "similarity": 0.42003275248154537
+      },
+      {
+        "index": 21,
+        "similarity": 0.4200229148612551
+      },
+      {
+        "index": 43,
+        "similarity": 0.4175994614783765
+      },
+      {
+        "index": 44,
+        "similarity": 0.4139663195891178
+      },
+      {
+        "index": 29,
+        "similarity": 0.4139340428752417
+      },
+      {
+        "index": 68,
+        "similarity": 0.4137140560459311
+      },
+      {
+        "index": 57,
+        "similarity": 0.4134252356397954
+      },
+      {
+        "index": 27,
+        "similarity": 0.4115252975948965
+      },
+      {
+        "index": 35,
+        "similarity": 0.40979260556443114
+      },
+      {
+        "index": 60,
+        "similarity": 0.4088353705944663
+      },
+      {
+        "index": 38,
+        "similarity": 0.4079092294725625
+      },
+      {
+        "index": 55,
+        "similarity": 0.40765691608401045
+      },
+      {
+        "index": 16,
+        "similarity": 0.4066178237459127
+      },
+      {
+        "index": 53,
+        "similarity": 0.4051638713113012
+      },
+      {
+        "index": 51,
+        "similarity": 0.4049871172943771
+      },
+      {
+        "index": 32,
+        "similarity": 0.4009415636481204
+      },
+      {
+        "index": 48,
+        "similarity": 0.4004770937492948
+      },
+      {
+        "index": 39,
+        "similarity": 0.4001885156296639
+      },
+      {
+        "index": 41,
+        "similarity": 0.39989578986655117
+      },
+      {
+        "index": 31,
+        "similarity": 0.3976161445806944
+      },
+      {
+        "index": 66,
+        "similarity": 0.39732012765728525
+      },
+      {
+        "index": 28,
+        "similarity": 0.3964102333925464
+      },
+      {
+        "index": 7,
+        "similarity": 0.3960271821175992
+      },
+      {
+        "index": 42,
+        "similarity": 0.39484084813590287
+      },
+      {
+        "index": 4,
+        "similarity": 0.39419127554702443
+      },
+      {
+        "index": 65,
+        "similarity": 0.39194959623332065
+      },
+      {
+        "index": 33,
+        "similarity": 0.3886888534898372
+      },
+      {
+        "index": 59,
+        "similarity": 0.38863426036778853
+      },
+      {
+        "index": 52,
+        "similarity": 0.38637369363579244
+      },
+      {
+        "index": 58,
+        "similarity": 0.38334822263802987
+      },
+      {
+        "index": 69,
+        "similarity": 0.3804167308438523
+      },
+      {
+        "index": 8,
+        "similarity": 0.38041077998707634
+      },
+      {
+        "index": 14,
+        "similarity": 0.37998454163095857
+      },
+      {
+        "index": 61,
+        "similarity": 0.3726065167781165
+      },
+      {
+        "index": 5,
+        "similarity": 0.36509816294921144
+      },
+      {
+        "index": 49,
+        "similarity": 0.35234092872311784
+      },
+      {
+        "index": 62,
+        "similarity": 0.34638040544564846
+      },
+      {
+        "index": 64,
+        "similarity": 0.32098862795012895
+      }
+    ],
+    "expected": [
+      10
+    ]
+  },
+  {
+    "case": "comparison-Q2",
+    "population": [
+      {
+        "index": 62,
+        "similarity": 0.49010431577404323
+      },
+      {
+        "index": 59,
+        "similarity": 0.44493143502298155
+      },
+      {
+        "index": 61,
+        "similarity": 0.4433954265383237
+      },
+      {
+        "index": 60,
+        "similarity": 0.39180173321308676
+      },
+      {
+        "index": 23,
+        "similarity": 0.3724205562616876
+      },
+      {
+        "index": 30,
+        "similarity": 0.3146426805708308
+      },
+      {
+        "index": 17,
+        "similarity": 0.31369871758864865
+      },
+      {
+        "index": 18,
+        "similarity": 0.30193331107919463
+      },
+      {
+        "index": 20,
+        "similarity": 0.30124859396405257
+      },
+      {
+        "index": 29,
+        "similarity": 0.30023271735467644
+      },
+      {
+        "index": 22,
+        "similarity": 0.29795744271060176
+      },
+      {
+        "index": 51,
+        "similarity": 0.2947442115640216
+      },
+      {
+        "index": 55,
+        "similarity": 0.2941640312694227
+      },
+      {
+        "index": 25,
+        "similarity": 0.2915831086346033
+      },
+      {
+        "index": 43,
+        "similarity": 0.29156071582328696
+      },
+      {
+        "index": 28,
+        "similarity": 0.2914989146159848
+      },
+      {
+        "index": 58,
+        "similarity": 0.28750451596150206
+      },
+      {
+        "index": 56,
+        "similarity": 0.2851348569851555
+      },
+      {
+        "index": 49,
+        "similarity": 0.2806891046883477
+      },
+      {
+        "index": 54,
+        "similarity": 0.27906246767015747
+      },
+      {
+        "index": 4,
+        "similarity": 0.2764317962603803
+      },
+      {
+        "index": 19,
+        "similarity": 0.27473146493549394
+      },
+      {
+        "index": 2,
+        "similarity": 0.27441227012458713
+      },
+      {
+        "index": 11,
+        "similarity": 0.27067621922590535
+      },
+      {
+        "index": 1,
+        "similarity": 0.26897288370822114
+      },
+      {
+        "index": 31,
+        "similarity": 0.26855318850403076
+      },
+      {
+        "index": 15,
+        "similarity": 0.2673105119932928
+      },
+      {
+        "index": 16,
+        "similarity": 0.2648728534910472
+      },
+      {
+        "index": 32,
+        "similarity": 0.2603380786218321
+      },
+      {
+        "index": 45,
+        "similarity": 0.25489001238087583
+      },
+      {
+        "index": 35,
+        "similarity": 0.2540861607057241
+      },
+      {
+        "index": 14,
+        "similarity": 0.25155277139417853
+      },
+      {
+        "index": 34,
+        "similarity": 0.2509853260955726
+      },
+      {
+        "index": 21,
+        "similarity": 0.24651814315366882
+      },
+      {
+        "index": 24,
+        "similarity": 0.24131206445852155
+      },
+      {
+        "index": 46,
+        "similarity": 0.2403603090172931
+      },
+      {
+        "index": 36,
+        "similarity": 0.23635773362753637
+      },
+      {
+        "index": 13,
+        "similarity": 0.23472162481785966
+      },
+      {
+        "index": 3,
+        "similarity": 0.2346099078570232
+      },
+      {
+        "index": 37,
+        "similarity": 0.2327182122400439
+      },
+      {
+        "index": 10,
+        "similarity": 0.23174674148878774
+      },
+      {
+        "index": 42,
+        "similarity": 0.23081482972103154
+      },
+      {
+        "index": 57,
+        "similarity": 0.23077518430569888
+      },
+      {
+        "index": 53,
+        "similarity": 0.22970213769098957
+      },
+      {
+        "index": 41,
+        "similarity": 0.2291913491079717
+      },
+      {
+        "index": 70,
+        "similarity": 0.226999740871429
+      },
+      {
+        "index": 44,
+        "similarity": 0.22513927502641137
+      },
+      {
+        "index": 47,
+        "similarity": 0.22497655244769954
+      },
+      {
+        "index": 40,
+        "similarity": 0.2238780742090814
+      },
+      {
+        "index": 65,
+        "similarity": 0.21989448280246826
+      },
+      {
+        "index": 9,
+        "similarity": 0.219497835360792
+      },
+      {
+        "index": 64,
+        "similarity": 0.2191012268393644
+      },
+      {
+        "index": 67,
+        "similarity": 0.21583291261353982
+      },
+      {
+        "index": 7,
+        "similarity": 0.21039193488984975
+      },
+      {
+        "index": 6,
+        "similarity": 0.20971081836044228
+      },
+      {
+        "index": 48,
+        "similarity": 0.20785174487839092
+      },
+      {
+        "index": 52,
+        "similarity": 0.20749352717809522
+      },
+      {
+        "index": 12,
+        "similarity": 0.20666906883074257
+      },
+      {
+        "index": 66,
+        "similarity": 0.20436925910344914
+      },
+      {
+        "index": 71,
+        "similarity": 0.20174943023058867
+      },
+      {
+        "index": 63,
+        "similarity": 0.19943631300134673
+      },
+      {
+        "index": 38,
+        "similarity": 0.19782668769682898
+      },
+      {
+        "index": 26,
+        "similarity": 0.19639460349381038
+      },
+      {
+        "index": 69,
+        "similarity": 0.19621720582980548
+      },
+      {
+        "index": 50,
+        "similarity": 0.19498438928598952
+      },
+      {
+        "index": 27,
+        "similarity": 0.1935078636036112
+      },
+      {
+        "index": 33,
+        "similarity": 0.1934141906859026
+      },
+      {
+        "index": 39,
+        "similarity": 0.19248004607408004
+      },
+      {
+        "index": 8,
+        "similarity": 0.1836708551517498
+      },
+      {
+        "index": 68,
+        "similarity": 0.17799688573297734
+      },
+      {
+        "index": 5,
+        "similarity": 0.17145786188786882
+      }
+    ],
+    "expected": [
+      59
+    ]
+  },
+  {
+    "case": "comparison-Q3",
+    "population": [
+      {
+        "index": 61,
+        "similarity": 0.577856613823008
+      },
+      {
+        "index": 62,
+        "similarity": 0.5659181750920487
+      },
+      {
+        "index": 60,
+        "similarity": 0.3730391682312753
+      },
+      {
+        "index": 59,
+        "similarity": 0.29041891767624095
+      },
+      {
+        "index": 55,
+        "similarity": 0.2894724662282106
+      },
+      {
+        "index": 23,
+        "similarity": 0.2796325151386603
+      },
+      {
+        "index": 54,
+        "similarity": 0.2572962297419297
+      },
+      {
+        "index": 16,
+        "similarity": 0.2572658242021515
+      },
+      {
+        "index": 29,
+        "similarity": 0.2528675304645961
+      },
+      {
+        "index": 14,
+        "similarity": 0.25037177594489596
+      },
+      {
+        "index": 58,
+        "similarity": 0.24584298275382205
+      },
+      {
+        "index": 15,
+        "similarity": 0.2457084130772529
+      },
+      {
+        "index": 17,
+        "similarity": 0.24289606413532705
+      },
+      {
+        "index": 56,
+        "similarity": 0.24224935530858507
+      },
+      {
+        "index": 32,
+        "similarity": 0.24158666763714165
+      },
+      {
+        "index": 49,
+        "similarity": 0.24015511617945517
+      },
+      {
+        "index": 51,
+        "similarity": 0.2347196889768865
+      },
+      {
+        "index": 28,
+        "similarity": 0.23241371503080818
+      },
+      {
+        "index": 30,
+        "similarity": 0.23171283809113805
+      },
+      {
+        "index": 18,
+        "similarity": 0.23057457766284584
+      },
+      {
+        "index": 37,
+        "similarity": 0.22958249087477844
+      },
+      {
+        "index": 31,
+        "similarity": 0.22491737443945214
+      },
+      {
+        "index": 46,
+        "similarity": 0.22428190472024334
+      },
+      {
+        "index": 42,
+        "similarity": 0.22404801166157773
+      },
+      {
+        "index": 24,
+        "similarity": 0.2217178710809427
+      },
+      {
+        "index": 13,
+        "similarity": 0.22076234350760207
+      },
+      {
+        "index": 22,
+        "similarity": 0.2192618764428646
+      },
+      {
+        "index": 25,
+        "similarity": 0.21509834493464347
+      },
+      {
+        "index": 34,
+        "similarity": 0.21375724501388396
+      },
+      {
+        "index": 35,
+        "similarity": 0.2132364658226342
+      },
+      {
+        "index": 11,
+        "similarity": 0.21264005805545808
+      },
+      {
+        "index": 43,
+        "similarity": 0.21124199960749312
+      },
+      {
+        "index": 2,
+        "similarity": 0.2103507491449205
+      },
+      {
+        "index": 40,
+        "similarity": 0.2095635313070704
+      },
+      {
+        "index": 36,
+        "similarity": 0.20955844883809974
+      },
+      {
+        "index": 64,
+        "similarity": 0.20793870613749235
+      },
+      {
+        "index": 65,
+        "similarity": 0.20687550447646436
+      },
+      {
+        "index": 20,
+        "similarity": 0.2044636457013422
+      },
+      {
+        "index": 1,
+        "similarity": 0.20310372006414057
+      },
+      {
+        "index": 47,
+        "similarity": 0.20193737856817653
+      },
+      {
+        "index": 52,
+        "similarity": 0.20158356948430173
+      },
+      {
+        "index": 48,
+        "similarity": 0.2009666602084786
+      },
+      {
+        "index": 45,
+        "similarity": 0.20024033680652573
+      },
+      {
+        "index": 38,
+        "similarity": 0.19949176594883947
+      },
+      {
+        "index": 39,
+        "similarity": 0.19592960147547545
+      },
+      {
+        "index": 21,
+        "similarity": 0.19482029701042844
+      },
+      {
+        "index": 53,
+        "similarity": 0.19223395124149026
+      },
+      {
+        "index": 44,
+        "similarity": 0.18872127558668925
+      },
+      {
+        "index": 33,
+        "similarity": 0.18594189552524784
+      },
+      {
+        "index": 9,
+        "similarity": 0.18572519382891775
+      },
+      {
+        "index": 41,
+        "similarity": 0.1846902381362658
+      },
+      {
+        "index": 63,
+        "similarity": 0.18464131374393608
+      },
+      {
+        "index": 57,
+        "similarity": 0.18325606677103862
+      },
+      {
+        "index": 19,
+        "similarity": 0.18313314101419628
+      },
+      {
+        "index": 27,
+        "similarity": 0.18199111086996356
+      },
+      {
+        "index": 26,
+        "similarity": 0.1814378224673748
+      },
+      {
+        "index": 4,
+        "similarity": 0.18124661701982786
+      },
+      {
+        "index": 70,
+        "similarity": 0.17839078810345677
+      },
+      {
+        "index": 10,
+        "similarity": 0.17837927288664085
+      },
+      {
+        "index": 71,
+        "similarity": 0.17227727572871174
+      },
+      {
+        "index": 3,
+        "similarity": 0.17217885476799719
+      },
+      {
+        "index": 12,
+        "similarity": 0.17129564822456772
+      },
+      {
+        "index": 68,
+        "similarity": 0.17018874209351628
+      },
+      {
+        "index": 50,
+        "similarity": 0.1683291240528386
+      },
+      {
+        "index": 67,
+        "similarity": 0.16438540009367467
+      },
+      {
+        "index": 7,
+        "similarity": 0.1610526018294014
+      },
+      {
+        "index": 6,
+        "similarity": 0.15758595125933825
+      },
+      {
+        "index": 66,
+        "similarity": 0.15458104071510104
+      },
+      {
+        "index": 8,
+        "similarity": 0.1492267238142177
+      },
+      {
+        "index": 5,
+        "similarity": 0.14116551221193369
+      },
+      {
+        "index": 69,
+        "similarity": 0.13888025623735856
+      }
+    ],
+    "expected": [
+      61
+    ]
+  },
+  {
+    "case": "comparison-Q4",
+    "population": [
+      {
+        "index": 49,
+        "similarity": 0.5324534697033332
+      },
+      {
+        "index": 40,
+        "similarity": 0.5149712136219577
+      },
+      {
+        "index": 48,
+        "similarity": 0.48576479982983223
+      },
+      {
+        "index": 42,
+        "similarity": 0.47376214960534485
+      },
+      {
+        "index": 47,
+        "similarity": 0.46612409241946795
+      },
+      {
+        "index": 41,
+        "similarity": 0.4342276072325173
+      },
+      {
+        "index": 46,
+        "similarity": 0.43301183836891505
+      },
+      {
+        "index": 44,
+        "similarity": 0.4046708134140135
+      },
+      {
+        "index": 64,
+        "similarity": 0.39988976966396234
+      },
+      {
+        "index": 2,
+        "similarity": 0.387117344490126
+      },
+      {
+        "index": 43,
+        "similarity": 0.38700006448081925
+      },
+      {
+        "index": 45,
+        "similarity": 0.3768200874910874
+      },
+      {
+        "index": 1,
+        "similarity": 0.376563462866479
+      },
+      {
+        "index": 30,
+        "similarity": 0.36002697005168977
+      },
+      {
+        "index": 65,
+        "similarity": 0.3506939353979812
+      },
+      {
+        "index": 29,
+        "similarity": 0.34956551853782075
+      },
+      {
+        "index": 54,
+        "similarity": 0.33700676535519125
+      },
+      {
+        "index": 34,
+        "similarity": 0.33083305640066885
+      },
+      {
+        "index": 25,
+        "similarity": 0.32313126881797916
+      },
+      {
+        "index": 36,
+        "similarity": 0.31482989426565355
+      },
+      {
+        "index": 71,
+        "similarity": 0.3128647912253361
+      },
+      {
+        "index": 32,
+        "similarity": 0.31222957019215014
+      },
+      {
+        "index": 51,
+        "similarity": 0.310057182315078
+      },
+      {
+        "index": 28,
+        "similarity": 0.30901479522516523
+      },
+      {
+        "index": 55,
+        "similarity": 0.3088856686116612
+      },
+      {
+        "index": 35,
+        "similarity": 0.3037914270127919
+      },
+      {
+        "index": 63,
+        "similarity": 0.3037616275415848
+      },
+      {
+        "index": 70,
+        "similarity": 0.3008664112672709
+      },
+      {
+        "index": 3,
+        "similarity": 0.3005933549506956
+      },
+      {
+        "index": 31,
+        "similarity": 0.29391373649375474
+      },
+      {
+        "index": 23,
+        "similarity": 0.2883386007789708
+      },
+      {
+        "index": 52,
+        "similarity": 0.28703962265693833
+      },
+      {
+        "index": 17,
+        "similarity": 0.28401182759557786
+      },
+      {
+        "index": 15,
+        "similarity": 0.28310332944733946
+      },
+      {
+        "index": 4,
+        "similarity": 0.280852952421936
+      },
+      {
+        "index": 50,
+        "similarity": 0.2717319998191175
+      },
+      {
+        "index": 69,
+        "similarity": 0.2708680124578781
+      },
+      {
+        "index": 27,
+        "similarity": 0.2674491201379923
+      },
+      {
+        "index": 56,
+        "similarity": 0.26584678518085764
+      },
+      {
+        "index": 68,
+        "similarity": 0.26484133390034476
+      },
+      {
+        "index": 26,
+        "similarity": 0.2606732192954678
+      },
+      {
+        "index": 20,
+        "similarity": 0.260577359385414
+      },
+      {
+        "index": 7,
+        "similarity": 0.25975414217886766
+      },
+      {
+        "index": 6,
+        "similarity": 0.25754689030241407
+      },
+      {
+        "index": 19,
+        "similarity": 0.25176905701168945
+      },
+      {
+        "index": 37,
+        "similarity": 0.24899909740151738
+      },
+      {
+        "index": 18,
+        "similarity": 0.2473241934067832
+      },
+      {
+        "index": 14,
+        "similarity": 0.2469041957803121
+      },
+      {
+        "index": 66,
+        "similarity": 0.2373280665081321
+      },
+      {
+        "index": 24,
+        "similarity": 0.23628253579080882
+      },
+      {
+        "index": 33,
+        "similarity": 0.23529482915024205
+      },
+      {
+        "index": 67,
+        "similarity": 0.23479211738860578
+      },
+      {
+        "index": 11,
+        "similarity": 0.2277103651487657
+      },
+      {
+        "index": 22,
+        "similarity": 0.22621268683545548
+      },
+      {
+        "index": 13,
+        "similarity": 0.22514474522290578
+      },
+      {
+        "index": 62,
+        "similarity": 0.22356872039045153
+      },
+      {
+        "index": 21,
+        "similarity": 0.22190614767884156
+      },
+      {
+        "index": 61,
+        "similarity": 0.2218796249429049
+      },
+      {
+        "index": 39,
+        "similarity": 0.21965905441496406
+      },
+      {
+        "index": 38,
+        "similarity": 0.21793690535103225
+      },
+      {
+        "index": 8,
+        "similarity": 0.21593663692015935
+      },
+      {
+        "index": 53,
+        "similarity": 0.2122302243993718
+      },
+      {
+        "index": 12,
+        "similarity": 0.20392644224220566
+      },
+      {
+        "index": 60,
+        "similarity": 0.20017987196483156
+      },
+      {
+        "index": 16,
+        "similarity": 0.19717779164140914
+      },
+      {
+        "index": 57,
+        "similarity": 0.18963218160730716
+      },
+      {
+        "index": 5,
+        "similarity": 0.18111954632564492
+      },
+      {
+        "index": 59,
+        "similarity": 0.17247601018217298
+      },
+      {
+        "index": 10,
+        "similarity": 0.17081055804716602
+      },
+      {
+        "index": 9,
+        "similarity": 0.16464311513642427
+      },
+      {
+        "index": 58,
+        "similarity": 0.14354188012450217
+      }
+    ],
+    "expected": [
+      42,
+      47
+    ]
+  },
+  {
+    "case": "course-comparison-C1",
+    "population": [
+      {
+        "index": 49,
+        "similarity": 0.5715428116731064
+      },
+      {
+        "index": 40,
+        "similarity": 0.49996505014848613
+      },
+      {
+        "index": 43,
+        "similarity": 0.4832241176959046
+      },
+      {
+        "index": 48,
+        "similarity": 0.4550007622370686
+      },
+      {
+        "index": 41,
+        "similarity": 0.44975337327317405
+      },
+      {
+        "index": 47,
+        "similarity": 0.44445162907460173
+      },
+      {
+        "index": 45,
+        "similarity": 0.43695491134170117
+      },
+      {
+        "index": 44,
+        "similarity": 0.43626108189694596
+      },
+      {
+        "index": 46,
+        "similarity": 0.4342255228878577
+      },
+      {
+        "index": 42,
+        "similarity": 0.4270920238072349
+      },
+      {
+        "index": 30,
+        "similarity": 0.42419109778966907
+      },
+      {
+        "index": 2,
+        "similarity": 0.41885626326247344
+      },
+      {
+        "index": 64,
+        "similarity": 0.4083489042397118
+      },
+      {
+        "index": 29,
+        "similarity": 0.3932516183466731
+      },
+      {
+        "index": 1,
+        "similarity": 0.3931935749866698
+      },
+      {
+        "index": 51,
+        "similarity": 0.38333081539797537
+      },
+      {
+        "index": 25,
+        "similarity": 0.38288307909031677
+      },
+      {
+        "index": 54,
+        "similarity": 0.3820059845504951
+      },
+      {
+        "index": 23,
+        "similarity": 0.36603561142000995
+      },
+      {
+        "index": 65,
+        "similarity": 0.3649987006165175
+      },
+      {
+        "index": 34,
+        "similarity": 0.36373777562791665
+      },
+      {
+        "index": 28,
+        "similarity": 0.3627664643285337
+      },
+      {
+        "index": 17,
+        "similarity": 0.35525998641947576
+      },
+      {
+        "index": 70,
+        "similarity": 0.3420005945490333
+      },
+      {
+        "index": 55,
+        "similarity": 0.3396169414863518
+      },
+      {
+        "index": 20,
+        "similarity": 0.3383449162225572
+      },
+      {
+        "index": 71,
+        "similarity": 0.3378470271409581
+      },
+      {
+        "index": 31,
+        "similarity": 0.3367326939480797
+      },
+      {
+        "index": 35,
+        "similarity": 0.3326060635767999
+      },
+      {
+        "index": 36,
+        "similarity": 0.33053733236591426
+      },
+      {
+        "index": 3,
+        "similarity": 0.32755709112191767
+      },
+      {
+        "index": 18,
+        "similarity": 0.32492382476271453
+      },
+      {
+        "index": 56,
+        "similarity": 0.3245341424177988
+      },
+      {
+        "index": 19,
+        "similarity": 0.3241547118311086
+      },
+      {
+        "index": 4,
+        "similarity": 0.316885133490714
+      },
+      {
+        "index": 32,
+        "similarity": 0.3155248397488527
+      },
+      {
+        "index": 63,
+        "similarity": 0.31452357546252496
+      },
+      {
+        "index": 52,
+        "similarity": 0.30841347462311913
+      },
+      {
+        "index": 15,
+        "similarity": 0.3060683200166825
+      },
+      {
+        "index": 50,
+        "similarity": 0.3008274697727402
+      },
+      {
+        "index": 22,
+        "similarity": 0.28940130379289875
+      },
+      {
+        "index": 14,
+        "similarity": 0.28841409940942203
+      },
+      {
+        "index": 21,
+        "similarity": 0.2841283472758591
+      },
+      {
+        "index": 67,
+        "similarity": 0.28254274864431594
+      },
+      {
+        "index": 69,
+        "similarity": 0.28204708009593865
+      },
+      {
+        "index": 68,
+        "similarity": 0.2762706190293556
+      },
+      {
+        "index": 27,
+        "similarity": 0.2750670745685119
+      },
+      {
+        "index": 6,
+        "similarity": 0.2731329200599168
+      },
+      {
+        "index": 11,
+        "similarity": 0.2710216239732586
+      },
+      {
+        "index": 7,
+        "similarity": 0.2709473122187221
+      },
+      {
+        "index": 24,
+        "similarity": 0.2683452049986822
+      },
+      {
+        "index": 37,
+        "similarity": 0.2637972442160443
+      },
+      {
+        "index": 26,
+        "similarity": 0.25875029094343427
+      },
+      {
+        "index": 59,
+        "similarity": 0.25678247196584875
+      },
+      {
+        "index": 66,
+        "similarity": 0.25589985502100115
+      },
+      {
+        "index": 53,
+        "similarity": 0.2527347632634195
+      },
+      {
+        "index": 62,
+        "similarity": 0.25061779238750537
+      },
+      {
+        "index": 61,
+        "similarity": 0.24737645969312594
+      },
+      {
+        "index": 60,
+        "similarity": 0.2463742475661978
+      },
+      {
+        "index": 57,
+        "similarity": 0.2382681226074323
+      },
+      {
+        "index": 33,
+        "similarity": 0.2359812067501784
+      },
+      {
+        "index": 13,
+        "similarity": 0.2357430287612454
+      },
+      {
+        "index": 8,
+        "similarity": 0.23262807584661788
+      },
+      {
+        "index": 39,
+        "similarity": 0.22824567531125148
+      },
+      {
+        "index": 12,
+        "similarity": 0.2190966085744297
+      },
+      {
+        "index": 38,
+        "similarity": 0.2131942652261215
+      },
+      {
+        "index": 16,
+        "similarity": 0.21203745284073922
+      },
+      {
+        "index": 10,
+        "similarity": 0.2070670435560093
+      },
+      {
+        "index": 9,
+        "similarity": 0.19921849357176682
+      },
+      {
+        "index": 5,
+        "similarity": 0.1844351621340057
+      },
+      {
+        "index": 58,
+        "similarity": 0.15845352896648784
+      }
+    ],
+    "expected": [
+      43
+    ]
+  },
+  {
+    "case": "course-comparison-C2",
+    "population": [
+      {
+        "index": 49,
+        "similarity": 0.5429922269660872
+      },
+      {
+        "index": 40,
+        "similarity": 0.4926520228548288
+      },
+      {
+        "index": 44,
+        "similarity": 0.48859977272581784
+      },
+      {
+        "index": 48,
+        "similarity": 0.4819366084733354
+      },
+      {
+        "index": 47,
+        "similarity": 0.4524253228076329
+      },
+      {
+        "index": 45,
+        "similarity": 0.4495369779464229
+      },
+      {
+        "index": 43,
+        "similarity": 0.4429488733477797
+      },
+      {
+        "index": 46,
+        "similarity": 0.4410065864862486
+      },
+      {
+        "index": 41,
+        "similarity": 0.4395020662204187
+      },
+      {
+        "index": 42,
+        "similarity": 0.42658565577293167
+      },
+      {
+        "index": 64,
+        "similarity": 0.3984925918860097
+      },
+      {
+        "index": 2,
+        "similarity": 0.39458971819409144
+      },
+      {
+        "index": 30,
+        "similarity": 0.38750231508702127
+      },
+      {
+        "index": 54,
+        "similarity": 0.376398864085451
+      },
+      {
+        "index": 1,
+        "similarity": 0.3751407267058788
+      },
+      {
+        "index": 29,
+        "similarity": 0.3729659268783226
+      },
+      {
+        "index": 65,
+        "similarity": 0.35461298288882936
+      },
+      {
+        "index": 34,
+        "similarity": 0.3533507645368528
+      },
+      {
+        "index": 25,
+        "similarity": 0.34756333330778383
+      },
+      {
+        "index": 17,
+        "similarity": 0.34120554156603505
+      },
+      {
+        "index": 51,
+        "similarity": 0.33605643317947614
+      },
+      {
+        "index": 55,
+        "similarity": 0.3340231583505281
+      },
+      {
+        "index": 36,
+        "similarity": 0.3297381911074956
+      },
+      {
+        "index": 71,
+        "similarity": 0.32970174315676326
+      },
+      {
+        "index": 35,
+        "similarity": 0.329459153719924
+      },
+      {
+        "index": 28,
+        "similarity": 0.3285716196074977
+      },
+      {
+        "index": 63,
+        "similarity": 0.3168138654317274
+      },
+      {
+        "index": 3,
+        "similarity": 0.3123503268152325
+      },
+      {
+        "index": 52,
+        "similarity": 0.3118765221235472
+      },
+      {
+        "index": 23,
+        "similarity": 0.30852103466474223
+      },
+      {
+        "index": 4,
+        "similarity": 0.3037514957961968
+      },
+      {
+        "index": 19,
+        "similarity": 0.3013230608987965
+      },
+      {
+        "index": 50,
+        "similarity": 0.29806878183807484
+      },
+      {
+        "index": 15,
+        "similarity": 0.29590005673169173
+      },
+      {
+        "index": 56,
+        "similarity": 0.2950628481620792
+      },
+      {
+        "index": 31,
+        "similarity": 0.2949739984383067
+      },
+      {
+        "index": 70,
+        "similarity": 0.2948665594897787
+      },
+      {
+        "index": 32,
+        "similarity": 0.29011447682185615
+      },
+      {
+        "index": 20,
+        "similarity": 0.28808536300623955
+      },
+      {
+        "index": 14,
+        "similarity": 0.2871328352330626
+      },
+      {
+        "index": 27,
+        "similarity": 0.2852564914805589
+      },
+      {
+        "index": 69,
+        "similarity": 0.28335223889742583
+      },
+      {
+        "index": 26,
+        "similarity": 0.2731165857848371
+      },
+      {
+        "index": 68,
+        "similarity": 0.27244161676498546
+      },
+      {
+        "index": 7,
+        "similarity": 0.27213201242725693
+      },
+      {
+        "index": 18,
+        "similarity": 0.2704237447917713
+      },
+      {
+        "index": 6,
+        "similarity": 0.261404513279407
+      },
+      {
+        "index": 11,
+        "similarity": 0.260795934493226
+      },
+      {
+        "index": 22,
+        "similarity": 0.25860917760989177
+      },
+      {
+        "index": 67,
+        "similarity": 0.2571889257201909
+      },
+      {
+        "index": 24,
+        "similarity": 0.25695432472810603
+      },
+      {
+        "index": 37,
+        "similarity": 0.2569314842343494
+      },
+      {
+        "index": 21,
+        "similarity": 0.25561081960483834
+      },
+      {
+        "index": 53,
+        "similarity": 0.2501649282598426
+      },
+      {
+        "index": 66,
+        "similarity": 0.24825497792617235
+      },
+      {
+        "index": 33,
+        "similarity": 0.24749091205930215
+      },
+      {
+        "index": 13,
+        "similarity": 0.24425873573085488
+      },
+      {
+        "index": 39,
+        "similarity": 0.23934577565953558
+      },
+      {
+        "index": 16,
+        "similarity": 0.22861307725705088
+      },
+      {
+        "index": 12,
+        "similarity": 0.2281896398422006
+      },
+      {
+        "index": 60,
+        "similarity": 0.2281615718027902
+      },
+      {
+        "index": 38,
+        "similarity": 0.22806544105038884
+      },
+      {
+        "index": 61,
+        "similarity": 0.22374161642332088
+      },
+      {
+        "index": 57,
+        "similarity": 0.22202566962005557
+      },
+      {
+        "index": 8,
+        "similarity": 0.22085578565358502
+      },
+      {
+        "index": 10,
+        "similarity": 0.21245872294311433
+      },
+      {
+        "index": 62,
+        "similarity": 0.2106109908791978
+      },
+      {
+        "index": 9,
+        "similarity": 0.20900291644176283
+      },
+      {
+        "index": 5,
+        "similarity": 0.1937169528103841
+      },
+      {
+        "index": 59,
+        "similarity": 0.17227677876425213
+      },
+      {
+        "index": 58,
+        "similarity": 0.15548640997871319
+      }
+    ],
+    "expected": [
+      44,
+      45
+    ]
+  },
+  {
+    "case": "course-comparison-C3",
+    "population": [
+      {
+        "index": 49,
+        "similarity": 0.5367469349393927
+      },
+      {
+        "index": 46,
+        "similarity": 0.533209782840584
+      },
+      {
+        "index": 40,
+        "similarity": 0.5089343857307782
+      },
+      {
+        "index": 48,
+        "similarity": 0.45923974934981876
+      },
+      {
+        "index": 47,
+        "similarity": 0.4533246751658223
+      },
+      {
+        "index": 41,
+        "similarity": 0.4518831414130668
+      },
+      {
+        "index": 42,
+        "similarity": 0.4382701732049481
+      },
+      {
+        "index": 44,
+        "similarity": 0.42193114056297354
+      },
+      {
+        "index": 34,
+        "similarity": 0.40565039153127863
+      },
+      {
+        "index": 43,
+        "similarity": 0.404145979478946
+      },
+      {
+        "index": 2,
+        "similarity": 0.3980085473463827
+      },
+      {
+        "index": 30,
+        "similarity": 0.39728496919360146
+      },
+      {
+        "index": 1,
+        "similarity": 0.39321818576497186
+      },
+      {
+        "index": 64,
+        "similarity": 0.39128326094062643
+      },
+      {
+        "index": 54,
+        "similarity": 0.38987418512063465
+      },
+      {
+        "index": 45,
+        "similarity": 0.38946762259859763
+      },
+      {
+        "index": 29,
+        "similarity": 0.3804359314298305
+      },
+      {
+        "index": 25,
+        "similarity": 0.37011110055607344
+      },
+      {
+        "index": 55,
+        "similarity": 0.3658375187090455
+      },
+      {
+        "index": 36,
+        "similarity": 0.36245501292980326
+      },
+      {
+        "index": 28,
+        "similarity": 0.3591233978079162
+      },
+      {
+        "index": 35,
+        "similarity": 0.35738255629879484
+      },
+      {
+        "index": 56,
+        "similarity": 0.35019878147525924
+      },
+      {
+        "index": 23,
+        "similarity": 0.3447407268918824
+      },
+      {
+        "index": 51,
+        "similarity": 0.34248106749142004
+      },
+      {
+        "index": 65,
+        "similarity": 0.3421883671263824
+      },
+      {
+        "index": 3,
+        "similarity": 0.33454253853203164
+      },
+      {
+        "index": 17,
+        "similarity": 0.33363875655108693
+      },
+      {
+        "index": 31,
+        "similarity": 0.32399272597913115
+      },
+      {
+        "index": 15,
+        "similarity": 0.319692303940182
+      },
+      {
+        "index": 32,
+        "similarity": 0.31950514498638094
+      },
+      {
+        "index": 4,
+        "similarity": 0.3184489249864934
+      },
+      {
+        "index": 71,
+        "similarity": 0.3180431651750378
+      },
+      {
+        "index": 52,
+        "similarity": 0.31776837822857784
+      },
+      {
+        "index": 27,
+        "similarity": 0.31409303511962566
+      },
+      {
+        "index": 70,
+        "similarity": 0.3116596982996873
+      },
+      {
+        "index": 63,
+        "similarity": 0.3110491982681817
+      },
+      {
+        "index": 20,
+        "similarity": 0.3027107987937953
+      },
+      {
+        "index": 50,
+        "similarity": 0.2930489080967276
+      },
+      {
+        "index": 18,
+        "similarity": 0.2901187170310369
+      },
+      {
+        "index": 37,
+        "similarity": 0.28805201210993864
+      },
+      {
+        "index": 14,
+        "similarity": 0.28755481527889637
+      },
+      {
+        "index": 19,
+        "similarity": 0.2863923601979256
+      },
+      {
+        "index": 24,
+        "similarity": 0.28434890407373764
+      },
+      {
+        "index": 26,
+        "similarity": 0.2834236437924352
+      },
+      {
+        "index": 68,
+        "similarity": 0.28287357404830027
+      },
+      {
+        "index": 69,
+        "similarity": 0.2777659020374799
+      },
+      {
+        "index": 67,
+        "similarity": 0.27241356261357363
+      },
+      {
+        "index": 7,
+        "similarity": 0.2717652336834616
+      },
+      {
+        "index": 6,
+        "similarity": 0.2675898200765175
+      },
+      {
+        "index": 39,
+        "similarity": 0.2646837620860214
+      },
+      {
+        "index": 21,
+        "similarity": 0.2576016788988222
+      },
+      {
+        "index": 11,
+        "similarity": 0.25706453477435487
+      },
+      {
+        "index": 22,
+        "similarity": 0.24954997861781042
+      },
+      {
+        "index": 66,
+        "similarity": 0.2482966000069912
+      },
+      {
+        "index": 57,
+        "similarity": 0.247955337265424
+      },
+      {
+        "index": 33,
+        "similarity": 0.2453705597483192
+      },
+      {
+        "index": 38,
+        "similarity": 0.24301108648710815
+      },
+      {
+        "index": 13,
+        "similarity": 0.24110890648700178
+      },
+      {
+        "index": 60,
+        "similarity": 0.2343782144232387
+      },
+      {
+        "index": 53,
+        "similarity": 0.23424638918812526
+      },
+      {
+        "index": 62,
+        "similarity": 0.23395366142473792
+      },
+      {
+        "index": 61,
+        "similarity": 0.22962685801413438
+      },
+      {
+        "index": 8,
+        "similarity": 0.2262208446564985
+      },
+      {
+        "index": 12,
+        "similarity": 0.22387952976135148
+      },
+      {
+        "index": 16,
+        "similarity": 0.20913140446199494
+      },
+      {
+        "index": 5,
+        "similarity": 0.19527631594179395
+      },
+      {
+        "index": 9,
+        "similarity": 0.18233699883508392
+      },
+      {
+        "index": 10,
+        "similarity": 0.18109011723668839
+      },
+      {
+        "index": 59,
+        "similarity": 0.1791730255997179
+      },
+      {
+        "index": 58,
+        "similarity": 0.14748928945526288
+      }
+    ],
+    "expected": [
+      46
+    ]
+  },
+  {
+    "case": "course-comparison-C4",
+    "population": [
+      {
+        "index": 48,
+        "similarity": 0.5788691321681338
+      },
+      {
+        "index": 49,
+        "similarity": 0.47607368795753313
+      },
+      {
+        "index": 40,
+        "similarity": 0.46443219939137387
+      },
+      {
+        "index": 47,
+        "similarity": 0.4120531680834882
+      },
+      {
+        "index": 46,
+        "similarity": 0.40804624663528233
+      },
+      {
+        "index": 44,
+        "similarity": 0.39999874599210516
+      },
+      {
+        "index": 42,
+        "similarity": 0.3987138391644794
+      },
+      {
+        "index": 41,
+        "similarity": 0.397414415621783
+      },
+      {
+        "index": 45,
+        "similarity": 0.3681327019521067
+      },
+      {
+        "index": 64,
+        "similarity": 0.3614124263324111
+      },
+      {
+        "index": 43,
+        "similarity": 0.353162297438675
+      },
+      {
+        "index": 54,
+        "similarity": 0.3514774531707285
+      },
+      {
+        "index": 1,
+        "similarity": 0.33742776542747405
+      },
+      {
+        "index": 65,
+        "similarity": 0.3358516799035558
+      },
+      {
+        "index": 55,
+        "similarity": 0.3326985021028054
+      },
+      {
+        "index": 2,
+        "similarity": 0.3228837327574156
+      },
+      {
+        "index": 30,
+        "similarity": 0.29808857978202824
+      },
+      {
+        "index": 63,
+        "similarity": 0.29752876397364425
+      },
+      {
+        "index": 36,
+        "similarity": 0.29387164721046144
+      },
+      {
+        "index": 50,
+        "similarity": 0.29259532939320815
+      },
+      {
+        "index": 34,
+        "similarity": 0.29129167133794165
+      },
+      {
+        "index": 17,
+        "similarity": 0.29091913628430094
+      },
+      {
+        "index": 35,
+        "similarity": 0.2831824937546392
+      },
+      {
+        "index": 71,
+        "similarity": 0.281290368942092
+      },
+      {
+        "index": 4,
+        "similarity": 0.2794704503763138
+      },
+      {
+        "index": 3,
+        "similarity": 0.27761948773979733
+      },
+      {
+        "index": 29,
+        "similarity": 0.27344115943415576
+      },
+      {
+        "index": 70,
+        "similarity": 0.2700410421266142
+      },
+      {
+        "index": 51,
+        "similarity": 0.26891180749688703
+      },
+      {
+        "index": 28,
+        "similarity": 0.2684721383462233
+      },
+      {
+        "index": 25,
+        "similarity": 0.2682565722877453
+      },
+      {
+        "index": 7,
+        "similarity": 0.266272771538113
+      },
+      {
+        "index": 27,
+        "similarity": 0.2647656977471811
+      },
+      {
+        "index": 32,
+        "similarity": 0.2635926897266
+      },
+      {
+        "index": 6,
+        "similarity": 0.2605063483670236
+      },
+      {
+        "index": 52,
+        "similarity": 0.2597405677370416
+      },
+      {
+        "index": 14,
+        "similarity": 0.2575323806214176
+      },
+      {
+        "index": 26,
+        "similarity": 0.25654124372821246
+      },
+      {
+        "index": 69,
+        "similarity": 0.2524696285518535
+      },
+      {
+        "index": 31,
+        "similarity": 0.2511268251591125
+      },
+      {
+        "index": 56,
+        "similarity": 0.24917289332583123
+      },
+      {
+        "index": 15,
+        "similarity": 0.2467011618649478
+      },
+      {
+        "index": 68,
+        "similarity": 0.24594324008883875
+      },
+      {
+        "index": 33,
+        "similarity": 0.2443386405731268
+      },
+      {
+        "index": 18,
+        "similarity": 0.2439558041262796
+      },
+      {
+        "index": 19,
+        "similarity": 0.23824137996244463
+      },
+      {
+        "index": 66,
+        "similarity": 0.23615233346428485
+      },
+      {
+        "index": 67,
+        "similarity": 0.22923776129363638
+      },
+      {
+        "index": 37,
+        "similarity": 0.2284735523239473
+      },
+      {
+        "index": 53,
+        "similarity": 0.22538034315499916
+      },
+      {
+        "index": 24,
+        "similarity": 0.22466432753882756
+      },
+      {
+        "index": 39,
+        "similarity": 0.2240624347741983
+      },
+      {
+        "index": 23,
+        "similarity": 0.2239939647221321
+      },
+      {
+        "index": 20,
+        "similarity": 0.2237947656471973
+      },
+      {
+        "index": 13,
+        "similarity": 0.22303390862983324
+      },
+      {
+        "index": 21,
+        "similarity": 0.22279510961827625
+      },
+      {
+        "index": 38,
+        "similarity": 0.21987546742652772
+      },
+      {
+        "index": 60,
+        "similarity": 0.2180720524245079
+      },
+      {
+        "index": 8,
+        "similarity": 0.21666494665473013
+      },
+      {
+        "index": 12,
+        "similarity": 0.21455041962360655
+      },
+      {
+        "index": 16,
+        "similarity": 0.20939510259055538
+      },
+      {
+        "index": 22,
+        "similarity": 0.20156786919629657
+      },
+      {
+        "index": 5,
+        "similarity": 0.20015435273695198
+      },
+      {
+        "index": 57,
+        "similarity": 0.19402662293471987
+      },
+      {
+        "index": 61,
+        "similarity": 0.1836582962545124
+      },
+      {
+        "index": 10,
+        "similarity": 0.18305453934901394
+      },
+      {
+        "index": 11,
+        "similarity": 0.17921349673316933
+      },
+      {
+        "index": 9,
+        "similarity": 0.1779529556868854
+      },
+      {
+        "index": 62,
+        "similarity": 0.16545451400851635
+      },
+      {
+        "index": 58,
+        "similarity": 0.16384685430216014
+      },
+      {
+        "index": 59,
+        "similarity": 0.15476637637497476
+      }
+    ],
+    "expected": [
+      48
+    ]
+  },
+  {
+    "case": "course-comparison-C5",
+    "population": [
+      {
+        "index": 49,
+        "similarity": 0.598351510893115
+      },
+      {
+        "index": 40,
+        "similarity": 0.4902601880242056
+      },
+      {
+        "index": 48,
+        "similarity": 0.45380732075141267
+      },
+      {
+        "index": 41,
+        "similarity": 0.4438046093022129
+      },
+      {
+        "index": 64,
+        "similarity": 0.43624546477703374
+      },
+      {
+        "index": 47,
+        "similarity": 0.43251681802463326
+      },
+      {
+        "index": 46,
+        "similarity": 0.42087524128711157
+      },
+      {
+        "index": 43,
+        "similarity": 0.4055980436179946
+      },
+      {
+        "index": 44,
+        "similarity": 0.4048749314335613
+      },
+      {
+        "index": 42,
+        "similarity": 0.4029512508481547
+      },
+      {
+        "index": 45,
+        "similarity": 0.3872600028494421
+      },
+      {
+        "index": 30,
+        "similarity": 0.3773889622353176
+      },
+      {
+        "index": 2,
+        "similarity": 0.3773889022884642
+      },
+      {
+        "index": 1,
+        "similarity": 0.3637311670134655
+      },
+      {
+        "index": 65,
+        "similarity": 0.3591362984024763
+      },
+      {
+        "index": 29,
+        "similarity": 0.351755736952548
+      },
+      {
+        "index": 54,
+        "similarity": 0.3490231124708175
+      },
+      {
+        "index": 55,
+        "similarity": 0.3390382650592829
+      },
+      {
+        "index": 28,
+        "similarity": 0.33327013859755794
+      },
+      {
+        "index": 25,
+        "similarity": 0.3328927218809926
+      },
+      {
+        "index": 51,
+        "similarity": 0.3326956567123134
+      },
+      {
+        "index": 34,
+        "similarity": 0.33093157151414065
+      },
+      {
+        "index": 32,
+        "similarity": 0.325904243805562
+      },
+      {
+        "index": 31,
+        "similarity": 0.32328738242152993
+      },
+      {
+        "index": 71,
+        "similarity": 0.31536215609501034
+      },
+      {
+        "index": 63,
+        "similarity": 0.3149129224445103
+      },
+      {
+        "index": 3,
+        "similarity": 0.3131383061254133
+      },
+      {
+        "index": 23,
+        "similarity": 0.3126711026817916
+      },
+      {
+        "index": 36,
+        "similarity": 0.3115710361183576
+      },
+      {
+        "index": 4,
+        "similarity": 0.30313771370100917
+      },
+      {
+        "index": 70,
+        "similarity": 0.2992348954365557
+      },
+      {
+        "index": 17,
+        "similarity": 0.29780060879066145
+      },
+      {
+        "index": 35,
+        "similarity": 0.29578996910181027
+      },
+      {
+        "index": 56,
+        "similarity": 0.289998190251541
+      },
+      {
+        "index": 52,
+        "similarity": 0.2870517828601564
+      },
+      {
+        "index": 50,
+        "similarity": 0.2868357438735999
+      },
+      {
+        "index": 20,
+        "similarity": 0.2739479353058551
+      },
+      {
+        "index": 68,
+        "similarity": 0.2730269009369901
+      },
+      {
+        "index": 18,
+        "similarity": 0.27255182050379734
+      },
+      {
+        "index": 15,
+        "similarity": 0.27193595373249296
+      },
+      {
+        "index": 14,
+        "similarity": 0.2713161146648878
+      },
+      {
+        "index": 69,
+        "similarity": 0.26989340162451375
+      },
+      {
+        "index": 7,
+        "similarity": 0.26912785984949766
+      },
+      {
+        "index": 19,
+        "similarity": 0.266218970649476
+      },
+      {
+        "index": 27,
+        "similarity": 0.26419968846296676
+      },
+      {
+        "index": 67,
+        "similarity": 0.26130515805962357
+      },
+      {
+        "index": 6,
+        "similarity": 0.25986957502434854
+      },
+      {
+        "index": 37,
+        "similarity": 0.24968202093963518
+      },
+      {
+        "index": 26,
+        "similarity": 0.24838756460417596
+      },
+      {
+        "index": 66,
+        "similarity": 0.24583803317625064
+      },
+      {
+        "index": 24,
+        "similarity": 0.24465570686686142
+      },
+      {
+        "index": 22,
+        "similarity": 0.24295706159286445
+      },
+      {
+        "index": 53,
+        "similarity": 0.2401014671612061
+      },
+      {
+        "index": 21,
+        "similarity": 0.23951599331938586
+      },
+      {
+        "index": 33,
+        "similarity": 0.2312845421288365
+      },
+      {
+        "index": 60,
+        "similarity": 0.22999957309448
+      },
+      {
+        "index": 8,
+        "similarity": 0.22979548179070283
+      },
+      {
+        "index": 13,
+        "similarity": 0.22617534502692874
+      },
+      {
+        "index": 11,
+        "similarity": 0.2249702910946644
+      },
+      {
+        "index": 39,
+        "similarity": 0.22345382509287864
+      },
+      {
+        "index": 61,
+        "similarity": 0.21857601635248394
+      },
+      {
+        "index": 62,
+        "similarity": 0.21528725015263375
+      },
+      {
+        "index": 38,
+        "similarity": 0.21032126128352752
+      },
+      {
+        "index": 12,
+        "similarity": 0.20704426222789607
+      },
+      {
+        "index": 16,
+        "similarity": 0.20142020469971042
+      },
+      {
+        "index": 59,
+        "similarity": 0.19975160743640188
+      },
+      {
+        "index": 57,
+        "similarity": 0.19526965047969197
+      },
+      {
+        "index": 5,
+        "similarity": 0.18441858828655344
+      },
+      {
+        "index": 10,
+        "similarity": 0.17455608053157654
+      },
+      {
+        "index": 9,
+        "similarity": 0.17007268184160013
+      },
+      {
+        "index": 58,
+        "similarity": 0.1593404059768943
+      }
+    ],
+    "expected": [
+      49
+    ]
+  }
+]

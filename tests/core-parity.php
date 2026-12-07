@@ -41,5 +41,10 @@ foreach ($cases as $case => $scores) {
     }
     $global = $engine->analyze($candidates);
     if ($liteIds($lite['core']) !== $ids($global->coreCandidates) || $liteIds($lite['convergence']) !== $ids($global->convergenceCandidates)) throw new RuntimeException("Global selection differs at case $case.");
+    $initial=$engine->analyze($detector->analyze(array_map(static fn(array $c):Eva\Application\Query\ContextCandidate=>new Eva\Application\Query\ContextCandidate($c['index'],sprintf('EVA-E%06d',$c['index']),'primary','node_content',$c['similarity']),$population))->selectedCandidates);
+    $admitted=$ids([...$initial->coreCandidates,...$initial->convergenceCandidates]);
+    $available=$liteIds([...$lite['core'],...$lite['convergence'],...$lite['context']]);
+    sort($admitted);sort($available);
+    if($admitted!==$available)throw new RuntimeException("Admitted context was lost at case $case.");
 }
 echo 'PASS: ' . count($cases) . " distributions match the actual EVA core in initial/primary Kappa, CIE boundaries and final global selection.\n";

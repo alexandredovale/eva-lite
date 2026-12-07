@@ -1,8 +1,10 @@
-# EVA Lite 1.1.1
+# EVA Lite 1.2.0
 
 EVA Lite is a standalone, white-label AI support widget built with PHP 8.1+ and vanilla JavaScript. It combines hierarchical Markdown retrieval, EVA core Kappa and initial/primary/global CIE evidence selection, natural-language answers, and a separate semantic review step.
 
 This repository contains the English edition: interface, accessibility labels, server messages, prompts, example knowledge base, and deployment documentation.
+
+See [context preservation and continuity](docs/CONTEXT-PRESERVATION.md) for the current source-admission and mandatory previous-round contract.
 
 ## Features
 
@@ -86,7 +88,7 @@ Session inactivity expires after 30 minutes, with an absolute two-hour lifetime.
 ## Documentation and checks
 
 See [the deployment and customization guide](docs/README.md) for configuration, architecture, security, Nginx rules, quotas, privacy, index updates, and troubleshooting.
-See [core-aligned retrieval](docs/RETRIEVAL.md) and [the session-memory architecture](docs/SESSION-MEMORY.md), [localhost testing](docs/LOCALHOST.md), and [the changelog](CHANGELOG.md) for version 1.1.1.
+See [core-aligned retrieval](docs/RETRIEVAL.md) and [the session-memory architecture](docs/SESSION-MEMORY.md), [localhost testing](docs/LOCALHOST.md), and [the changelog](CHANGELOG.md) for version 1.2.0.
 
 Run the offline regression checks with:
 

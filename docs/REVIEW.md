@@ -1,6 +1,6 @@
 # English edition review
 
-This is the historical review of version 1.0.0. Current version 1.1.1 changes are documented in [the changelog](../CHANGELOG.md) and [session-memory architecture](SESSION-MEMORY.md). The old retention and cache behavior described below is superseded by that release.
+This is the historical review of version 1.0.0. Current version 1.2.0 changes are documented in [the changelog](../CHANGELOG.md) and [session-memory architecture](SESSION-MEMORY.md). The old retention and cache behavior described below is superseded by that release.
 
 Reviewed locally on December 4, 2026, before the initial GitHub publication.
 

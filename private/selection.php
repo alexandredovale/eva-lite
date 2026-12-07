@@ -13,6 +13,10 @@ function chat_eva_select(array $population): array
     $primary = chat_eva_cie($primaryBoundary['selected']);
     $localNucleus = $primary['core'] !== [] ? $primary['core'] : $primary['convergence'];
     $global = chat_eva_cie($localNucleus);
+    // Later stages determine priority, not renewed eligibility for the same source.
+    $priorityIndexes = array_column(array_merge($global['core'], $global['convergence']), 'index');
+    $support = array_values(array_filter(array_merge($initial['core'], $initial['convergence']),
+        static fn(array $candidate): bool => !in_array($candidate['index'], $priorityIndexes, true)));
     return [
         'boundary' => $boundary,
         'initial' => $initial,
@@ -21,6 +25,7 @@ function chat_eva_select(array $population): array
         'global' => $global,
         'core' => $global['core'],
         'convergence' => $global['convergence'],
+        'context' => $support,
     ];
 }
 

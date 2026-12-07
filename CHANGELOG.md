@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.2.0 - 2026-12-07
+
+### Fixed
+
+- Preserve initially admitted source/memory context across later priority classifications. Added the distinct `context` role without changing Kappa/CIE formulas or inventing core/convergence membership.
+- Align the local full EVA core contract and include its reviewable patch plus an environment-free SQLite integration test.
+- Read the complete prior interaction before retrieval; search the original current question and prior-context query independently without mixing scores or imposing evidence counts.
+- Carry the complete prior question/reply to generation and review even at negative similarity. Added chronological recency levels and a dedicated, nonduplicated `previous_interaction` block.
+- Keep the existing embedding input guard, lexical fallback, ownership, quotas, leases, expiry and source/index validation.
+- Add nine captured-distribution regressions and isolated mandatory-previous-round/topic-change coverage.
+
+No credentials, permanent history, scheduler or source-vector rebuild is introduced. Contextual retrieval may add an embedding call; preserving supporting context may increase input tokens. See docs/CONTEXT-PRESERVATION.md.
+
 ## 1.1.1 - 2026-12-07
 
 ### Fixed

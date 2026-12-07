@@ -223,26 +223,30 @@ function chat_memory_select(array $scores): array
     $population = [];
     foreach ($scores as $i => $score) $population[] = ['index' => $i, 'similarity' => $score];
     $selection = chat_eva_select($population);
-    return array_column(array_merge($selection['core'], $selection['convergence']), 'index');
+    return array_column(array_merge($selection['core'], $selection['convergence'], ($selection['context'] ?? [])), 'index');
 }
 
-function chat_memory_retrieve(string $chatId, string $question, ?callable $embedder = null): array
+function chat_memory_retrieve(string $chatId, string $question, ?callable $embedder = null, ?string $contextualQuestion = null): array
 {
     $rows = chat_memory_rows($chatId);
     if ($rows === []) return [];
     $config = chat_openai_config();
     $hasVectors = (bool) array_filter($rows, static fn(array $row): bool => $row['embedding_status'] === 'ready' && $row['embedding_model'] === $config['model']);
-    $query = $hasVectors ? chat_rag_query_embedding($question, $embedder) : null;
-    $semantic = $lexical = [];
-    $terms = array_keys(chat_rag_scope_terms($question));
-    foreach ($rows as $i => $row) {
-        $vector = $row['vector'] === null ? null : json_decode($row['vector'], true);
-        if ($query !== null && $row['embedding_model'] === $config['model'] && chat_memory_valid_vector($vector, count($query))) {
-            $semantic[$i] = chat_rag_cosine($query, $vector);
-        } else {
-            $documentTerms = array_keys(chat_rag_scope_terms($row['question'] . ' ' . $row['assistant_content']));
-            $lexical[$i] = count(array_intersect($terms, $documentTerms)) / max(1.0, sqrt(count($terms) * count($documentTerms)));
+    $statistical = [];
+    foreach (array_unique(array_filter([$question, $contextualQuestion], static fn($q): bool => $q !== null)) as $retrievalQuestion) {
+        $query = $hasVectors ? chat_rag_query_embedding($retrievalQuestion, $embedder) : null;
+        $semantic = $lexical = [];
+        $terms = array_keys(chat_rag_scope_terms($retrievalQuestion));
+        foreach ($rows as $i => $row) {
+            $vector = $row['vector'] === null ? null : json_decode($row['vector'], true);
+            if ($query !== null && $row['embedding_model'] === $config['model'] && chat_memory_valid_vector($vector, count($query))) {
+                $semantic[$i] = chat_rag_cosine($query, $vector);
+            } else {
+                $documentTerms = array_keys(chat_rag_scope_terms($row['question'] . ' ' . $row['assistant_content']));
+                $lexical[$i] = count(array_intersect($terms, $documentTerms)) / max(1.0, sqrt(count($terms) * count($documentTerms)));
+            }
         }
+        $statistical = array_merge($statistical, chat_memory_select($semantic), chat_memory_select($lexical));
     }
     // The immediate predecessor anchors references such as "my previous question".
     // It does not cap or pad the statistically selected population.
@@ -253,7 +257,7 @@ function chat_memory_retrieve(string $chatId, string $question, ?callable $embed
         $id = chat_brand()['evidence_prefix'] . '-M' . sprintf('%06d', (int) $row['sequence_number']);
         if (in_array($id, $references, true)) $direct[] = $i;
     }
-    $selected = array_values(array_unique(array_merge($direct, [$previous], chat_memory_select($semantic), chat_memory_select($lexical))));
+    $selected = array_values(array_unique(array_merge($direct, [$previous], $statistical)));
     $evidences = [];
     foreach ($selected as $i) {
         $row = $rows[$i];
@@ -261,6 +265,7 @@ function chat_memory_retrieve(string $chatId, string $question, ?callable $embed
         $id = chat_brand()['evidence_prefix'] . '-M' . sprintf('%06d', (int) $row['sequence_number']);
         $evidences[$id] = [
             'public_id' => $id, 'source_type' => 'conversation', 'sequence_number' => (int) $row['sequence_number'],
+            'recency_level' => (int) $rows[$previous]['sequence_number'] - (int) $row['sequence_number'] + 1,
             'structural_path' => '/session/interaction/' . $row['sequence_number'],
             'breadcrumb' => 'Conversation interaction ' . $row['sequence_number'],
             'source_reference' => 'interaction:' . $row['interaction_id'], 'scope' => '',

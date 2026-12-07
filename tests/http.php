@@ -63,7 +63,7 @@ try {
     }
     http_check($ready, 'Isolated loopback server serves the English entry point');
     [$code, $boot] = $call('a');
-    http_check($code === 200 && $boot['version'] === '1.1.1', 'Bootstrap exposes the new version');
+    http_check($code === 200 && $boot['version'] === '1.2.0', 'Bootstrap exposes the new version');
     $tokenA = $boot['csrf'];
     $db = new PDO('sqlite:' . $fixture . '/private/runtime/limits.sqlite', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
     $db->exec('PRAGMA busy_timeout=5000');

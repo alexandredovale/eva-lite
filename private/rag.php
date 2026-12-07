@@ -366,6 +366,7 @@ function chat_rag_query_embedding(string $question, ?callable $embedder = null):
     }
 
     try {
+        chat_rag_guard_embedding_unit('query', $question);
         $fn = $embedder ?? 'chat_openai_embeddings';
         $result = $fn([$question], 10);
         $vec = $result[0] ?? null;

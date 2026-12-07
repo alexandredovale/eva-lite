@@ -1,4 +1,4 @@
-# EVA Lite 1.1.1 deployment and customization guide
+# EVA Lite 1.2.0 deployment and customization guide
 
 ## Package structure
 
@@ -31,6 +31,7 @@ eva-lite/
     deepseek.php               HTTPS generation and review client
     eva.php                    Evidence selection, drafting, and validation
     selection.php              Shared core-aligned statistical stages
+    continuity.php             Mandatory previous round and contextual query
     knowledge.php              Dynamic clarification topics and fallback
     rag-index.json             English evidence index; vectors built locally
     rag.php                    Markdown parser, embeddings, and retrieval
@@ -80,6 +81,8 @@ php private/build-index.php
 Existing vectors are reused only when their model and structured content hash match. Updates are serialized with a shared file lock and written through a temporary file followed by an atomic rename. The builder writes `private/rag-index.json` when possible, otherwise `private/runtime/rag-index.json`. The runtime validates the source hash and embedding configuration before reusing an index.
 
 The distributed index contains English evidence and no provider-generated vectors. With no OpenAI key, retrieval uses lexical term overlap and title weighting. Adding an OpenAI key makes the next retrieval rebuild the vector index; prebuild it during deployment to avoid first-question latency and unexpected provider charges. Failed or dimensionally incompatible query embeddings fall back to lexical retrieval. Repeated question vectors are cached only within their active conversation and deleted with it; the previous seven-day global query cache is removed on database initialization.
+
+See [context preservation](CONTEXT-PRESERVATION.md) for independent current/contextual searches, the mandatory complete prior round, and the supporting `context` role.
 
 ## Response pipeline
 

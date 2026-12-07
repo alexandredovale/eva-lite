@@ -167,4 +167,7 @@ foreach (['flat', 'single'] as $mode) {
     $retrievalProcess = proc_open([PHP_BINARY, __DIR__ . '/retrieval.php', $argv[2], $mode], [0 => STDIN, 1 => STDOUT, 2 => STDERR], $retrievalPipes);
     check(is_resource($retrievalProcess) && proc_close($retrievalProcess) === 0, 'Statistical retrieval regression: ' . $mode);
 }
+$continuityPipes=[];
+$continuityProcess=proc_open([PHP_BINARY,__DIR__.'/continuity.php',$argv[2]],[0=>STDIN,1=>STDOUT,2=>STDERR],$continuityPipes);
+check(is_resource($continuityProcess)&&proc_close($continuityProcess)===0,'Mandatory previous round and contextual retrieval regression');
 echo "All $checks offline checks passed.\n";
