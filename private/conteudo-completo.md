@@ -26,7 +26,7 @@ The floating launcher and conversation panel use Shadow DOM, responsive CSS, and
 
 ## Configurable operating costs
 
-OpenAI embeddings are optional. Existing vectors can be reused when their model and content hash match, and repeated question embeddings are cached locally for seven days. Without configured embeddings, retrieval uses lexical term overlap.
+OpenAI embeddings are optional. Existing source vectors can be reused when their model and content hash match. Question vectors and interaction vectors are scoped to the active conversation and deleted with it. Without configured embeddings, retrieval uses lexical term overlap and chronological context.
 
 DeepSeek generates and reviews answers. Generation and review each count toward the configured AI call quotas; retries may use more calls. Embeddings are billed separately by their provider and do not count toward these model-call quotas. Actual costs depend on provider pricing, usage, document size, and retries. No fixed cost per conversation is promised.
 
@@ -78,7 +78,21 @@ Additional limits include 40 API requests per IP per minute, 6 submitted message
 
 OpenAI receives knowledge content when embeddings are created and visitor questions for query embeddings. DeepSeek receives questions, recent conversation turns, selected evidence, and compact topic memory. Its separate review request receives the proposed answer and cited evidence.
 
-Recent conversation history is stored in local session files. Rate-limit identifiers are hashed using the application secret; this does not make all stored data anonymous. Do not submit passwords or unnecessary sensitive personal information. Configure server access restrictions and retention practices for runtime data.
+Conversation text and vectors are stored in temporary SQLite rows linked to an anonymous browser session. PHP session files contain control metadata rather than the full text. Rate-limit identifiers are hashed using the application secret; this does not make all stored data anonymous. Do not submit passwords or unnecessary sensitive personal information. Configure server access restrictions and retention practices for runtime data.
+
+---
+
+# Temporary session memory in version 1.1.0
+
+Every accepted message consults the official source and previous interactions in the same authorized session. Complete interaction records remain available throughout that session without an eight-turn retention limit. Relevant memory uses the existing Kappa and CIE selection, supplemented by direct references and recent chronological context. Prompt budgets select complete records without deleting the rest of the session history.
+
+Conversational records support recall of what the visitor said, asked, corrected, or explicitly agreed. Previous assistant answers do not become independent official facts. Both official and conversational citations are validated and reviewed before a generated answer is displayed.
+
+The New conversation button deletes the previous conversation and starts an empty one. The optional JavaScript method `window.ChatboxIA.end()` deletes the current conversation and closes the widget. Closing the floating panel only hides it. An incognito browser uses a separate session.
+
+Sessions expire after 30 minutes of inactivity or two hours in total. Expired memory cannot be read. The next API request or the command `php private/cleanup-sessions.php` removes expired conversations and their interaction/query vectors. Schedule that command every minute for cleanup without visitor traffic. Tab closure alone is not a reliable server-side session-end event.
+
+The official document source and its embeddings remain stored. There is no login or permanent conversational history. Failed interaction embeddings remain pending while the complete original interaction is still available through lexical and chronological retrieval.
 
 ---
 
@@ -102,7 +116,7 @@ Copy `.env.example` to `.env`. Configure a DeepSeek key, a model supported by th
 
 Run `php private/build-index.php` to build the evidence index. With an OpenAI key this calls the provider and may incur charges. Without that key it creates a lexical index. Index refresh uses a shared lock and atomic file replacement. Run the builder after changing the source or brand; compatible content-hash matches reuse existing vectors.
 
-The first relevant visitor request can refresh an outdated index automatically. Prebuilding during deployment avoids that first-request work. Loading the widget and exchanging simple greetings do not call AI providers.
+The first submitted message can refresh an outdated source index automatically. Prebuilding during deployment avoids that first-request work. Loading the widget does not call AI providers. Every submitted message retrieves the source and session memory, which can use embedding calls even for greetings; greetings do not require response generation or semantic review.
 
 ## Step 4: Website embedding
 

@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 if (!defined('CHATBOX_IA')) { http_response_code(404); exit; }
+require_once __DIR__ . '/version.php';
 
 ini_set('display_errors', '0');
 ini_set('log_errors', '0');
@@ -55,7 +56,7 @@ function chat_brand(): array
         'contact_label' => 'Contact Us',
         'contact_url' => 'https://example.com/contact',
         'not_found_message' => 'I could not find that information in the available content. For assistance, use the link below.',
-        'privacy_note' => 'Questions and recent conversation history are sent to AI providers to consult the official knowledge base. Do not send passwords or sensitive personal information.',
+        'privacy_note' => 'Questions and relevant conversation history are sent to AI providers to consult the official source and recall this session. Conversation text and vectors are stored temporarily for this session and removed on reset, explicit end, or expiration cleanup. Do not send passwords or sensitive personal information.',
         'ai_note' => 'This AI assistant may make mistakes. If you have questions, contact ',
         'persona_tone' => 'polite, helpful, clear, and concise',
         'session_cookie' => 'WL_IA_SESSION',
@@ -175,9 +176,12 @@ function chat_db(): PDO
     if ($db) return $db;
     $db = new PDO('sqlite:' . __DIR__ . '/runtime/limits.sqlite', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
     $db->exec('PRAGMA busy_timeout=5000');
+    $db->exec('PRAGMA foreign_keys=ON');
+    $db->exec('PRAGMA secure_delete=ON');
     $db->exec('PRAGMA journal_mode=WAL');
     $db->exec('CREATE TABLE IF NOT EXISTS buckets (bucket TEXT PRIMARY KEY, count INTEGER NOT NULL, expires INTEGER NOT NULL)');
     $db->exec('CREATE TABLE IF NOT EXISTS leases (session_key TEXT PRIMARY KEY, owner TEXT NOT NULL, expires INTEGER NOT NULL)');
+    chat_memory_schema($db);
     return $db;
 }
 
@@ -256,13 +260,18 @@ function chat_session(): void
     ini_set('session.gc_maxlifetime', '7200');
     $path = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/api.php')), '/') . '/';
     session_set_cookie_params(['lifetime' => 0, 'path' => $path, 'secure' => chat_https(), 'httponly' => true, 'samesite' => 'Strict']);
-    session_start();
+    if (!session_start()) throw new ChatFailure('storage', 503, 'Chat is temporarily unavailable.');
     $now = time();
-    if (!isset($_SESSION['created']) || $now - (int) ($_SESSION['last_seen'] ?? 0) > 1800 || $now - (int) $_SESSION['created'] > 7200) {
+    chat_memory_sweep($now);
+    if (!isset($_SESSION['created']) || $now - (int) ($_SESSION['last_seen'] ?? 0) >= 1800 || $now - (int) $_SESSION['created'] >= 7200) {
+        if (isset($_SESSION['conversation'])) chat_memory_delete($_SESSION['conversation'], chat_fingerprint('session:' . session_id()));
         session_regenerate_id(true);
-        $_SESSION = ['created' => $now, 'csrf' => bin2hex(random_bytes(32)), 'conversation' => bin2hex(random_bytes(16)), 'turns' => []];
+        $_SESSION = ['created' => $now, 'csrf' => bin2hex(random_bytes(32)), 'conversation' => bin2hex(random_bytes(16))];
     }
+    unset($_SESSION['turns'], $_SESSION['last_request']);
     $_SESSION['last_seen'] = $now;
+    chat_memory_touch($_SESSION['conversation'], chat_fingerprint('session:' . session_id()),
+        (int) $_SESSION['created'], min($now + 1800, (int) $_SESSION['created'] + 7200));
 }
 
 function chat_normalize(string $text): string
@@ -315,3 +324,4 @@ require_once __DIR__ . '/rag.php';
 require_once __DIR__ . '/context.php';
 require_once __DIR__ . '/eva.php';
 require_once __DIR__ . '/deepseek.php';
+require_once __DIR__ . '/memory.php';

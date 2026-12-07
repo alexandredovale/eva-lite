@@ -1,4 +1,4 @@
-# EVA Lite deployment and customization guide
+# EVA Lite 1.1.0 deployment and customization guide
 
 ## Package structure
 
@@ -23,6 +23,9 @@ eva-lite/
     brand.json                 Branding, messages, theme, and contact link
     bootstrap.php              Configuration, sessions, moderation, and quotas
     build-index.php            CLI index builder
+    cleanup-sessions.php       CLI deletion of expired conversations
+    memory.php                 Session-scoped SQLite memory and retrieval
+    version.php                Application version constant
     context.php                Compact conversation memory
     conteudo-completo.md        English example knowledge source
     deepseek.php               HTTPS generation and review client
@@ -59,7 +62,7 @@ Edit `private/brand.json` without changing the PHP or JavaScript:
 
 Use a trusted HTTPS contact URL and replace every example contact address. Keep the trailing space in `ai_note`, because the widget appends the contact link. Invalid or absent fields fall back to the English defaults in `bootstrap.php`.
 
-The same cookie name may be used in separate application paths because cookies are scoped to the API directory. Prefer distinct names for multiple installations. Existing Portuguese session history is local runtime data; start a new conversation when switching an existing installation to English.
+The same cookie name may be used in separate application paths because cookies are scoped to the API directory. Prefer distinct names for multiple installations. Start a new conversation after changing the installation's language or purpose. Memory is isolated per anonymous PHP session; no username or password is required.
 
 ## Knowledge source and index
 
@@ -75,20 +78,20 @@ php private/build-index.php
 
 Existing vectors are reused only when their model and structured content hash match. Updates are serialized with a shared file lock and written through a temporary file followed by an atomic rename. The builder writes `private/rag-index.json` when possible, otherwise `private/runtime/rag-index.json`. The runtime validates the source hash and embedding configuration before reusing an index.
 
-The distributed index contains English evidence and no provider-generated vectors. With no OpenAI key, retrieval uses lexical term overlap and title weighting. Adding an OpenAI key makes the next retrieval rebuild the vector index; prebuild it during deployment to avoid first-question latency and unexpected provider charges. A failed query embedding falls back to lexical retrieval. Embedding vectors for repeated questions are cached locally in SQLite for seven days.
+The distributed index contains English evidence and no provider-generated vectors. With no OpenAI key, retrieval uses lexical term overlap and title weighting. Adding an OpenAI key makes the next retrieval rebuild the vector index; prebuild it during deployment to avoid first-question latency and unexpected provider charges. Failed or dimensionally incompatible query embeddings fall back to lexical retrieval. Repeated question vectors are cached only within their active conversation and deleted with it; the previous seven-day global query cache is removed on database initialization.
 
 ## Response pipeline
 
 1. Validate method, request origin, session, CSRF token, payload shape, and message length.
 2. Apply local moderation, session throttling, and a per-session request lease.
-3. Answer simple English greetings or thanks locally; otherwise retrieve evidence.
+3. Retrieve the official source and the authorized session's relevant/chronological interaction records. Greetings still go through retrieval but do not require answer generation/review.
 4. Apply EVA-inspired Kappa selection and CIE core/convergence classification.
 5. Ask DeepSeek for JSON containing an English answer and internal citations.
 6. Validate citation IDs, the declared evidence set, explanatory text, and cited URLs.
 7. Ask DeepSeek in a separate request to review the candidate against cited evidence.
-8. Accept the reviewed answer, ask a justified clarification, or return the configured fallback. Up to three drafting attempts share the generation/review time budget.
+8. Accept the reviewed answer, ask a justified clarification, or return the configured fallback. Up to three drafting attempts share the generation/review time budget. Commit the complete interaction before attempting its embedding; failed embeddings remain pending for later retries.
 
-Internal evidence markers are removed before display. History includes at most eight turns; prompts use the most recent four turns and compact topic memory. History is not treated as a factual source.
+Internal evidence markers are removed before display. All completed turns remain available until the session ends or expires, without an eight-turn retention limit. Prompt selection uses up to eight relevant/recent memory records (24,000 bytes) and at most three recent turns within a separate 12,000-byte budget. Entire records are selected or skipped; stored originals are not cut or discarded to fit a prompt. Conversational citations support recall of what was said or agreed, while official-source citations support organization facts. Earlier assistant answers cannot become independent documentary facts. See [session memory](SESSION-MEMORY.md).
 
 The semantic reviewer can still make mistakes. Local filters and prompt rules reduce abuse but are not a complete security boundary. The deterministic checks do not prove every statement true or guarantee complete sentence-level entailment. There are no built-in background jobs: the review is performed during the request before the visitor sees the answer.
 
@@ -139,7 +142,7 @@ When TLS terminates at a proxy, configure the trusted proxy/web server to provid
 
 ## Privacy and operations
 
-The server stores session history locally and hashes IP/session rate-limit keys with `APP_SECRET`. PHP sessions have a 30-minute idle timeout and a two-hour maximum age. Session files and query-vector caches are runtime data; restrict their filesystem permissions and apply your own retention process. Hashing IP addresses does not make all stored data anonymous.
+The server stores conversation text and vectors in session-scoped SQLite rows and hashes IP/session rate-limit keys with `APP_SECRET`. PHP session files contain control metadata rather than conversation text. Sessions have a 30-minute idle timeout and a two-hour maximum age. Reset and explicit end delete the current conversation's rows and query vectors; expiration makes them inaccessible and cleanup removes expired rows on the next API request or CLI sweep. Schedule `php private/cleanup-sessions.php` every minute to perform deletion even when there is no visitor traffic. Restrict runtime filesystem permissions. Hashing IP addresses does not make all stored data anonymous. SQLite row deletion is not a guarantee of forensic removal from filesystem backups or historical WAL pages.
 
 OpenAI receives configured document content during vector creation and questions for query embeddings. DeepSeek receives the question, recent turns, selected evidence, and compact topic memory; the review call receives the candidate answer and cited evidence. The project has no telemetry integration. Do not put passwords, API keys, or unnecessary sensitive personal data in the knowledge source or visitor messages.
 
@@ -157,3 +160,5 @@ Changing `.env` does not revoke a provider key. If a key has been exposed elsewh
 - **No widget:** verify the script/CSS URLs and the host site's Content Security Policy. If the stylesheet fails to load, the widget removes itself.
 
 Run `php tests/run.php` for offline regression checks and `php -l` on each PHP source for syntax validation. Real provider integration requires explicitly configured credentials and a separate live deployment check.
+
+For local HTTP lifecycle checks, run `php tests/http.php`. See [LOCALHOST.md](LOCALHOST.md) for the localhost checklist, and [the changelog](../CHANGELOG.md) for upgrade notes. Existing 1.0 PHP-session text buffers are cleared on access rather than imported into permanent history; the official source index is retained and validated.

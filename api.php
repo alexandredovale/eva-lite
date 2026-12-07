@@ -29,7 +29,7 @@ try {
 
     if ($method === 'GET') {
         $messages = [];
-        foreach ($_SESSION['turns'] as $turn) {
+        foreach (chat_memory_turns($_SESSION['conversation']) as $turn) {
             $messages[] = ['role' => 'user', 'text' => $turn['question']];
             $messages[] = ['role' => 'assistant', 'reply' => $turn['reply']];
         }
@@ -39,6 +39,7 @@ try {
             'brand' => chat_brand_public(),
             'messages' => $messages,
             'maxLength' => 800,
+            'version' => EVA_LITE_VERSION,
         ];
         session_write_close();
         chat_json($result);
@@ -70,13 +71,7 @@ try {
     if (!is_string($requestId) || !preg_match('/^[a-f0-9-]{32,36}$/', $requestId)) {
         throw new ChatFailure('input', 400, 'Invalid request.');
     }
-    if (isset($_SESSION['last_request']) && hash_equals($_SESSION['last_request']['id'], $requestId)
-        && ($_SESSION['last_request']['base_hash'] ?? '') === chat_knowledge_source()['hash']) {
-        $result = $_SESSION['last_request']['result'];
-        session_write_close();
-        chat_json($result);
-    }
-    if (!in_array($action, ['message', 'reset'], true)) {
+    if (!in_array($action, ['message', 'reset', 'end'], true)) {
         throw new ChatFailure('input', 400, 'Invalid request.');
     }
 
@@ -84,11 +79,15 @@ try {
     $leaseKey = chat_fingerprint('session:' . session_id());
     chat_lease($leaseKey, $leaseOwner);
 
-    if ($action === 'reset') {
-        $_SESSION['turns'] = [];
-        unset($_SESSION['context'], $_SESSION['last_request']);
+    if ($action === 'reset' || $action === 'end') {
+        chat_memory_delete($_SESSION['conversation'], chat_fingerprint('session:' . session_id()));
+        unset($_SESSION['context']);
         $_SESSION['conversation'] = bin2hex(random_bytes(16));
         $_SESSION['csrf'] = bin2hex(random_bytes(32));
+        if ($action === 'reset') {
+            chat_memory_touch($_SESSION['conversation'], chat_fingerprint('session:' . session_id()),
+                (int) $_SESSION['created'], min(time() + 1800, (int) $_SESSION['created'] + 7200));
+        }
         $result = ['ok' => true, 'csrf' => $_SESSION['csrf']];
         session_write_close();
         chat_json($result);
@@ -102,28 +101,32 @@ try {
     if (mb_strlen($question, 'UTF-8') < 2 || mb_strlen($question, 'UTF-8') > 800 || preg_match('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/', $question)) {
         throw new ChatFailure('input', 400, 'Use a question between 2 and 800 characters.');
     }
+    if (($result = chat_memory_replay($_SESSION['conversation'], $requestId, $question)) !== null) {
+        session_write_close();
+        chat_json($result);
+    }
     chat_limit('session', chat_fingerprint(session_id()), 6, 60);
     if (chat_moderate($question) !== null) {
         throw new ChatFailure('moderation', 422, 'Please keep the conversation respectful. I can help with questions about ' . chat_brand()['organization_name'] . '.');
     }
 
-    $turns = $_SESSION['turns'];
+    $turns = chat_memory_turns($_SESSION['conversation'], 3);
     $context = chat_context_clean($_SESSION['context'] ?? null);
     $conversation = $_SESSION['conversation'];
     session_write_close();
 
-    $reply = chat_courtesy($question) ?? chat_answer($question, $turns, null, 'chat_ai_quota', $context);
+    // Both document and session-memory retrieval run before every accepted message response.
+    $reply = chat_answer($question, $turns, null, 'chat_ai_quota', $context, $conversation);
 
     chat_session();
     if (!hash_equals($_SESSION['conversation'], $conversation)) {
         throw new ChatFailure('session', 409, 'Your conversation has been updated. Close and reopen the chat to continue.');
     }
-    $_SESSION['turns'][] = ['question' => $question, 'reply' => $reply];
+    chat_memory_store($conversation, $requestId, $question, $reply);
     $_SESSION['context'] = $context;
-    $_SESSION['turns'] = array_slice($_SESSION['turns'], -8);
     $result = ['ok' => true, 'reply' => $reply];
-    $_SESSION['last_request'] = ['id' => $requestId, 'result' => $result, 'base_hash' => chat_knowledge_source()['hash']];
     session_write_close();
+    chat_memory_index_pending($conversation);
     chat_json($result);
 } catch (ChatFailure $error) {
     if (session_status() === PHP_SESSION_ACTIVE) session_write_close();

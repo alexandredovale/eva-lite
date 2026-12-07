@@ -70,7 +70,7 @@ function chat_model_json(array $messages, callable $transport, ?callable $before
     return is_array($value) ? $value : null;
 }
 
-function chat_answer(string $question, array $turns, ?callable $transport = null, ?callable $beforeCall = null, ?array &$context = null): array
+function chat_answer(string $question, array $turns, ?callable $transport = null, ?callable $beforeCall = null, ?array &$context = null, ?string $conversation = null): array
 {
-    return chat_eva_answer($question, $turns, $transport, $beforeCall, $context);
+    return chat_eva_answer($question, $turns, $transport, $beforeCall, $context, null, $conversation);
 }

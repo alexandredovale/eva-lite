@@ -11,7 +11,7 @@
   "contact_label": "Contact Support",
   "contact_url": "https://example.com/contact",
   "not_found_message": "I could not find that information in the configured knowledge base. For direct assistance, use the link below.",
-  "privacy_note": "Questions and recent conversation history are sent to AI providers to consult the official knowledge base. Do not send passwords or sensitive personal information.",
+  "privacy_note": "Questions and relevant conversation history are sent to AI providers to consult the official source and recall this session. Conversation text and vectors are stored temporarily for this session and removed on reset, explicit end, or expiration cleanup. Do not send passwords or sensitive personal information.",
   "ai_note": "This assistant uses AI with background review and may still make mistakes. If you have questions, contact ",
   "persona_tone": "polite, helpful, clear, welcoming, and concise",
   "session_cookie": "WL_IA_SESSION",

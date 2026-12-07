@@ -357,19 +357,11 @@ function chat_rag_query_embedding(string $question, ?callable $embedder = null):
 
     if ($embedder === null && $cfg['key'] === '') return null;
 
-    if ($embedder === null) {
+    $conversation = chat_memory_scope();
+    if ($embedder === null && $conversation !== null) {
         try {
-            $db = chat_db();
-            $db->exec('CREATE TABLE IF NOT EXISTS embedding_cache (cache_key TEXT PRIMARY KEY, vector TEXT NOT NULL, expires INTEGER NOT NULL)');
-            $stmt = $db->prepare('SELECT vector, expires FROM embedding_cache WHERE cache_key = ?');
-            $stmt->execute([$cacheKey]);
-            $row = $stmt->fetch(PDO::FETCH_ASSOC);
-            if ($row && (int) $row['expires'] >= time()) {
-                $vec = json_decode((string) $row['vector'], true);
-                if (is_array($vec) && $vec !== []) {
-                    return $memCache[$cacheKey] = array_map('floatval', $vec);
-                }
-            }
+            $cached = chat_memory_query_get($conversation, $cacheKey, $model);
+            if ($cached !== null) return $memCache[$cacheKey] = $cached;
         } catch (Throwable) { /* Continue to the provider */ }
     }
 
@@ -380,13 +372,9 @@ function chat_rag_query_embedding(string $question, ?callable $embedder = null):
         if (!is_array($vec) || $vec === []) return null;
         $vec = array_map('floatval', $vec);
         $memCache[$cacheKey] = $vec;
-        if ($embedder === null) {
+        if ($embedder === null && $conversation !== null) {
             try {
-                $db = chat_db();
-                $db->exec('CREATE TABLE IF NOT EXISTS embedding_cache (cache_key TEXT PRIMARY KEY, vector TEXT NOT NULL, expires INTEGER NOT NULL)');
-                $db->prepare('DELETE FROM embedding_cache WHERE expires < ?')->execute([time()]);
-                $db->prepare('INSERT OR REPLACE INTO embedding_cache(cache_key, vector, expires) VALUES(?, ?, ?)')
-                    ->execute([$cacheKey, json_encode($vec), time() + 604800]);
+                chat_memory_query_put($conversation, $cacheKey, $model, $vec);
             } catch (Throwable) { /* Optional cache */ }
         }
         return $vec;
@@ -502,14 +490,21 @@ function chat_rag_build_index(?callable $embedder = null, ?array &$stats = null)
 function chat_rag_index_matches(array $index): bool
 {
     if (($index['version'] ?? null) !== 4 || ($index['source_hash'] ?? '') !== chat_knowledge_source()['hash']
-        || !is_array($index['evidences'] ?? null) || count($index['evidences']) !== count(chat_rag_contexts())) return false;
+        || !is_array($index['evidences'] ?? null) || !array_is_list($index['evidences'])
+        || count($index['evidences']) !== count(chat_rag_contexts())) return false;
     $config = chat_openai_config();
     $dimensions = $index['dimensions'] ?? 0;
     if (!is_int($dimensions) || $dimensions < 0) return false;
     if ($dimensions === 0 && $config['key'] !== '') return false;
     if ($dimensions > 0 && ($index['embedding_model'] ?? '') !== $config['model']) return false;
-    foreach ($index['evidences'] as $evidence) {
-        if (!is_array($evidence) || !is_array($evidence['vector'] ?? null) || count($evidence['vector']) !== $dimensions) return false;
+    $contexts = chat_rag_contexts();
+    foreach ($index['evidences'] as $i => $evidence) {
+        if (!is_array($evidence) || !is_array($evidence['vector'] ?? null)
+            || !array_is_list($evidence['vector']) || count($evidence['vector']) !== $dimensions) return false;
+        foreach (['public_id', 'content_hash', 'scope'] as $field) {
+            if (($evidence[$field] ?? null) !== $contexts[$i][$field]) return false;
+        }
+        if ($dimensions > 0 && !chat_memory_valid_vector($evidence['vector'], $dimensions)) return false;
     }
     return true;
 }
@@ -579,6 +574,7 @@ function chat_rag_rank_contexts(string $question, ?array $context = null, ?calla
     $evidences = $index['evidences'] ?? [];
     $hasVectors = count($evidences) === count($contexts) && !empty($evidences[0]['vector']);
     $queryEmbedding = $hasVectors ? chat_rag_query_embedding($question, $embedder) : null;
+    if ($queryEmbedding !== null && !chat_memory_valid_vector($queryEmbedding, (int) ($index['dimensions'] ?? 0))) $queryEmbedding = null;
 
     $scores = [];
     if ($queryEmbedding !== null) {

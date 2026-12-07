@@ -28,7 +28,7 @@
     statusReady: 'Ask your question.',
     contactLabel: 'Contact Us',
     contactUrl: '#',
-    privacyNote: 'Questions in this conversation are sent to AI providers to consult the official knowledge base.',
+    privacyNote: 'Questions and relevant history are sent to AI providers. This session uses temporary conversational storage. Do not send sensitive personal information.',
     aiNote: 'This AI assistant may make mistakes. If you have questions, contact ',
   };
 
@@ -361,6 +361,16 @@
     } catch (error) { notice(error.message); if (error.code === 'csrf') csrf = ''; }
     finally { busy = false; controls(); if (opened && csrf) input.focus({preventScroll:true}); }
   }
+  async function end() {
+    if (busy) return;
+    if (!csrf) { close(); return; }
+    busy = true; controls();
+    try {
+      await request({action:'end', requestId:requestId()});
+      csrf = ''; input.value = ''; welcome(); close();
+    } catch (error) { notice(error.message); }
+    finally { busy = false; controls(); }
+  }
   function open() {
     if (opened) return;
     opened = true; previousFocus = document.activeElement;
@@ -393,5 +403,5 @@
     else if (!event.shiftKey && shadow.activeElement === last) { event.preventDefault(); first?.focus(); }
   });
   welcome(); controls();
-  window.ChatboxIA = Object.freeze({open, close});
+  window.ChatboxIA = Object.freeze({open, close, end});
 })();

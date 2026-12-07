@@ -1,0 +1,20 @@
+<?php
+declare(strict_types=1);
+if (PHP_SAPI !== 'cli' || !isset($argv[1])) exit(1);
+$fixture = realpath($argv[1]);
+$work = realpath(dirname(__DIR__) . '/work');
+if ($fixture === false || $work === false || !str_starts_with($fixture, $work . DIRECTORY_SEPARATOR)) exit(1);
+define('CHATBOX_IA', true);
+require $fixture . '/private/bootstrap.php';
+$stats = [];
+$index = chat_rag_build_index(static fn(array $texts): array => array_fill(0, count($texts), [1.0, 0.0]), $stats);
+$index['embedding_model'] = chat_openai_config()['model'];
+file_put_contents($fixture . '/private/rag-index.json', json_encode($index, JSON_THROW_ON_ERROR));
+if (!chat_rag_index_matches($index)) throw new RuntimeException('Valid vector fixture rejected.');
+$lexical = chat_rag_rank_contexts('deployment requirements');
+$mismatch = chat_rag_rank_contexts('deployment requirements', null, static fn(array $texts): array => [[1.0, 0.0, 0.0]]);
+if ($lexical !== $mismatch || max($mismatch) <= 0) throw new RuntimeException('Incompatible query vector did not use lexical retrieval.');
+$invalid = $index;
+$invalid['evidences'][0]['vector'][0] = 'not-a-number';
+if (chat_rag_index_matches($invalid)) throw new RuntimeException('Nonnumeric document vector accepted.');
+echo "PASS: Incompatible document-query vector uses lexical fallback; nonnumeric vectors are rejected.\n";

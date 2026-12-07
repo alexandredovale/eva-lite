@@ -158,4 +158,8 @@ check(true, 'Correct owner releases the lease');
 $written = chat_rag_refresh_index(true, $stats);
 check(chat_rag_index_matches($written), 'Locked atomic index rebuild');
 check(glob($argv[2] . '/private/*.tmp') === [], 'No incomplete index files remain');
+require __DIR__ . '/memory.php';
+$vectorPipes = [];
+$vectorProcess = proc_open([PHP_BINARY, __DIR__ . '/vectors.php', $argv[2]], [0 => STDIN, 1 => STDOUT, 2 => STDERR], $vectorPipes);
+check(is_resource($vectorProcess) && proc_close($vectorProcess) === 0, 'Document-vector fallback regression runs in an isolated fresh process');
 echo "All $checks offline checks passed.\n";
