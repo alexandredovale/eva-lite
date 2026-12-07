@@ -30,6 +30,7 @@ eva-lite/
     conteudo-completo.md        English example knowledge source
     deepseek.php               HTTPS generation and review client
     eva.php                    Evidence selection, drafting, and validation
+    selection.php              Shared core-aligned statistical stages
     knowledge.php              Dynamic clarification topics and fallback
     rag-index.json             English evidence index; vectors built locally
     rag.php                    Markdown parser, embeddings, and retrieval

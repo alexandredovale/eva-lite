@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 if (!defined('CHATBOX_IA')) { http_response_code(404); exit; }
+require_once __DIR__ . '/selection.php';
 
 // Only the server selects the active conversation. This value is never read from JSON input.
 function chat_memory_scope(?string $chatId = null): ?string
