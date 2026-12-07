@@ -1,6 +1,6 @@
-# EVA Lite 1.1.0
+# EVA Lite 1.1.1
 
-EVA Lite is a standalone, white-label AI support widget built with PHP 8.1+ and vanilla JavaScript. It combines hierarchical Markdown retrieval, EVA-inspired Kappa and CIE evidence selection, natural-language answers, and a separate semantic review step.
+EVA Lite is a standalone, white-label AI support widget built with PHP 8.1+ and vanilla JavaScript. It combines hierarchical Markdown retrieval, EVA core Kappa and initial/primary/global CIE evidence selection, natural-language answers, and a separate semantic review step.
 
 This repository contains the English edition: interface, accessibility labels, server messages, prompts, example knowledge base, and deployment documentation.
 
@@ -81,12 +81,12 @@ The `ChatboxIA` global, file paths, cookie configuration, and API action names a
 
 `close()` hides the panel and keeps the session available. The New conversation button deletes the previous conversation and starts a new one. `end()` deletes the current conversation; a later open starts an empty one. No history is shared between visitors.
 
-Session inactivity expires after 30 minutes, with an absolute two-hour lifetime. Configure a task/cron entry to run `php private/cleanup-sessions.php` every minute for expired-row deletion even without web traffic. API requests also perform expiration cleanup. Tab closure alone cannot reliably notify a web server.
+Session inactivity expires after 30 minutes, with an absolute two-hour lifetime. Every API entry automatically deletes expired rows; no scheduled task is required. The optional `php private/cleanup-sessions.php` command also allows manual cleanup while there is no traffic. Tab closure alone cannot reliably notify a web server.
 
 ## Documentation and checks
 
 See [the deployment and customization guide](docs/README.md) for configuration, architecture, security, Nginx rules, quotas, privacy, index updates, and troubleshooting.
-See [the session-memory architecture](docs/SESSION-MEMORY.md), [localhost testing](docs/LOCALHOST.md), and [the changelog](CHANGELOG.md) for version 1.1.0.
+See [core-aligned retrieval](docs/RETRIEVAL.md) and [the session-memory architecture](docs/SESSION-MEMORY.md), [localhost testing](docs/LOCALHOST.md), and [the changelog](CHANGELOG.md) for version 1.1.1.
 
 Run the offline regression checks with:
 

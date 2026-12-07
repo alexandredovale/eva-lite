@@ -23,8 +23,8 @@ chat_memory_store($chatA, sprintf('%032x', 1), 'Please remember that my project 
 check(count(chat_memory_rows($chatA)) === 14, 'Duplicate persistence does not allocate another interaction');
 $memory = chat_memory_retrieve($chatA, 'What project color did I choose?');
 check(isset($memory['WL-M000001']), 'Lexical memory recovers a choice older than eight turns');
-check(isset($memory['WL-M000013'], $memory['WL-M000014']), 'Chronological context supplements memory selection');
-check(count($memory) <= 8 && count(chat_memory_rows($chatA)) === 14, 'Selected memory budget leaves full session history intact');
+check(isset($memory['WL-M000014']), 'Immediate predecessor anchors chronological references');
+check(count(chat_memory_rows($chatA)) === 14, 'Statistical memory selection leaves full session history intact');
 check(isset(chat_memory_retrieve($chatA, 'Please revisit WL-M000001')['WL-M000001']), 'Direct memory evidence reference is supported');
 chat_memory_index_pending($chatA, static function (): array { throw new RuntimeException('Simulated provider failure'); });
 check(count(chat_memory_rows($chatA)) === 14 && chat_memory_rows($chatA)[0]['embedding_status'] === 'pending', 'Embedding failure never discards a committed interaction');
@@ -32,7 +32,9 @@ $memoryEmbedder = static fn(array $texts): array => array_fill(0, count($texts),
 for ($i = 0; $i < 4; $i++) chat_memory_index_pending($chatA, $memoryEmbedder);
 check(count(array_filter(chat_memory_rows($chatA), static fn(array $row): bool => $row['embedding_status'] === 'ready')) === 14, 'Pending embeddings can be indexed in bounded batches');
 $semanticMemory = chat_memory_retrieve($chatA, 'Recall my color preference', static fn(array $texts): array => [[1.0, 0.0]]);
-check($semanticMemory !== [] && count($semanticMemory) <= 8, 'Compatible memory vectors use Kappa and CIE retrieval');
+check(count($semanticMemory) === 14, 'Homogeneous memory population retains all fourteen statistically selected records');
+check(count(chat_memory_select(array_fill(0, 17, 0.5))) === 17, 'Memory selection has no eight-record cap');
+check(chat_memory_select([0.99, 0.25, 0.24, 0.23, 0.22, 0.21]) === [0], 'Memory selection does not pad a single valid result to four');
 check(chat_memory_retrieve($chatA, 'project color', static fn(array $texts): array => [[1.0, 0.0, 0.0]]) !== [], 'Incompatible memory vector safely uses lexical and chronological retrieval');
 
 $memoryCalls = 0;
@@ -95,3 +97,12 @@ chat_memory_scope('');
 $swapped = $index;
 [$swapped['evidences'][0], $swapped['evidences'][1]] = [$swapped['evidences'][1], $swapped['evidences'][0]];
 check(!chat_rag_index_matches($swapped), 'Swapped official evidence records cannot pass index validation');
+
+$largeChat = bin2hex(random_bytes(16));
+chat_memory_touch($largeChat, 'large-memory-owner', time(), time() + 600);
+$largeReply = ['kind' => 'answer', 'parts' => [['type' => 'paragraph', 'text' => str_repeat('Complete conversational detail. ', 100)]]];
+for ($i = 1; $i <= 12; $i++) chat_memory_store($largeChat, sprintf('%032x', $i), "Complete fixture interaction $i", $largeReply);
+for ($i = 0; $i < 3; $i++) chat_memory_index_pending($largeChat, $memoryEmbedder);
+$largeMemory = chat_memory_retrieve($largeChat, 'Full memory fixture', static fn(array $texts): array => [[1.0, 0.0]]);
+check(count($largeMemory) === 12 && array_sum(array_map(static fn(array $ev): int => strlen($ev['content']), $largeMemory)) > 24000, 'Statistically selected complete memory is not cut at eight records or 24000 bytes');
+chat_memory_delete($largeChat, 'large-memory-owner');

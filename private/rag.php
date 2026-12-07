@@ -592,15 +592,6 @@ function chat_rag_rank_contexts(string $question, ?array $context = null, ?calla
         }
     }
 
-    $activeTopic = $context['active']['topic'] ?? null;
-    if (is_string($activeTopic) && $activeTopic !== '') {
-        foreach ($contexts as $i => $ctx) {
-            if ($ctx['scope'] === $activeTopic) {
-                $scores[$i] += 0.03;
-            }
-        }
-    }
-
     arsort($scores, SORT_NUMERIC);
     return $scores;
 }

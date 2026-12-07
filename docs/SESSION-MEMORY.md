@@ -1,4 +1,4 @@
-# Session memory - EVA Lite 1.1.0
+# Session memory - EVA Lite 1.1.1
 
 ## Scope and lifecycle
 
@@ -8,7 +8,7 @@ The API determines the active conversation from the protected PHP session. Clien
 
 The idle lifetime is 30 minutes and the absolute lifetime is two hours. The New conversation button (`action: reset`) deletes the old conversation and creates an empty one. `window.ChatboxIA.end()` (`action: end`) deletes the conversation and closes the widget. `close()` only hides the panel. Closing a browser tab cannot reliably notify the server; expiration is the fallback when no explicit end is sent.
 
-Expired conversations cannot be read, even before physical cleanup. API requests sweep expired rows. Run `php private/cleanup-sessions.php` every minute using cron or Windows Task Scheduler to delete expired rows even with no web traffic. The command needs no provider credentials. Deletion cascades to interaction text, interaction vectors, and query-vector cache entries belonging to that conversation. It preserves the official source/index, other visitors, and rate-limit counters.
+Expired conversations cannot be read, even before physical cleanup. API requests sweep expired rows. No scheduler is required for entry-time cleanup. The optional `php private/cleanup-sessions.php` command can delete expired rows manually even with no traffic. The command needs no provider credentials. Deletion cascades to interaction text, interaction vectors, and query-vector cache entries belonging to that conversation. It preserves the official source/index, other visitors, and rate-limit counters.
 
 ## SQLite schema
 
@@ -28,9 +28,9 @@ Each embedding input contains the interaction type, sequence, original accepted 
 
 ## Retrieval and review
 
-Every accepted message queries the official source and the previous interactions of its authorized conversation. Source-document retrieval continues to use the existing EVA-inspired Kappa and CIE formulas. Memory semantic candidates and pending/lexical candidates are selected with those same functions in separate populations so scores from different retrieval methods are not directly mixed. Direct memory evidence references and the two most recent interactions supplement selection.
+Every accepted message queries the official source and the previous interactions of its authorized conversation. Source-document retrieval follows the EVA core initial, primary and global stages. Memory semantic and pending/lexical populations use that same sequence separately, without mixing scores from different methods. Explicit memory references and the immediate predecessor support direct and chronological recall without changing the statistical scores or imposing a selected-record count.
 
-The memory prompt budget is eight complete records and 24,000 bytes. A separate recent-turn section can include at most three complete turns within 12,000 bytes. These are prompt budgets, not stored-history limits. Older records remain in SQL until the session ends. No retrieval scheme guarantees recall of every distant correction within a finite context window; ambiguous or conflicting records must produce clarification instead of an invented decision.
+There is no eight-record cap, 24,000-byte skip rule, or duplicate three-turn prompt window. Every elected record is included complete, in sequence order. Other records remain in SQL and participate in later retrieval until the session ends. A flat population can legitimately retain every record; the provider context window remains an external operational limit, not a silent evidence-selection rule. No retrieval scheme guarantees recall of every distant correction within a finite context window; ambiguous or conflicting records must produce clarification instead of an invented decision.
 
 Evidence provenance remains explicit:
 

@@ -121,7 +121,29 @@ function chat_eva_cie(array $candidates): array
     ];
 }
 
-function chat_eva_retrieve(string $question, ?array $context = null, ?callable $embedder = null, int $maxEvidences = 8): array
+// Single-corpus equivalent of the core's initial, primary and global stages.
+// No fixed cardinality is allowed to replace a statistical boundary.
+function chat_eva_select(array $population): array
+{
+    $boundary = chat_eva_kappa($population);
+    $initial = chat_eva_cie($boundary['selected']);
+    $firstStage = $initial['core'] !== [] ? $initial['core'] : $initial['convergence'];
+    $primaryBoundary = chat_eva_kappa($firstStage);
+    $primary = chat_eva_cie($primaryBoundary['selected']);
+    $localNucleus = $primary['core'] !== [] ? $primary['core'] : $primary['convergence'];
+    $global = chat_eva_cie($localNucleus);
+    return [
+        'boundary' => $boundary,
+        'initial' => $initial,
+        'primary_boundary' => $primaryBoundary,
+        'primary' => $primary,
+        'global' => $global,
+        'core' => $global['core'],
+        'convergence' => $global['convergence'],
+    ];
+}
+
+function chat_eva_retrieve(string $question, ?array $context = null, ?callable $embedder = null): array
 {
     $contexts = chat_rag_contexts();
     $understanding = chat_eva_detect_input($question);
@@ -146,7 +168,10 @@ function chat_eva_retrieve(string $question, ?array $context = null, ?callable $
             if ($ov > 0) $structScored[$idx] = $ov / max(1, count($pathTerms));
         }
         arsort($structScored, SORT_NUMERIC);
-        foreach (array_slice(array_keys($structScored), 0, 3) as $sIdx) {
+        $structPopulation = [];
+        foreach ($structScored as $idx => $score) $structPopulation[] = ['index' => $idx, 'similarity' => $score];
+        $structSelection = chat_eva_select($structPopulation);
+        foreach (array_column(array_merge($structSelection['core'], $structSelection['convergence']), 'index') as $sIdx) {
             $selectedRegions[$sIdx] = 'core';
             $routingPoints[] = 'node:' . $contexts[$sIdx]['structural_path'];
         }
@@ -169,28 +194,19 @@ function chat_eva_retrieve(string $question, ?array $context = null, ?callable $
         $population[] = ['index' => $idx, 'public_id' => $contexts[$idx]['public_id'], 'similarity' => (float) $sim];
     }
 
-    $kappa = chat_eva_kappa($population);
-    $routingPoints[] = 'retrieval:kappa:' . $kappa['status'];
-    $cie = chat_eva_cie($kappa['selected']);
-    $routingPoints[] = 'retrieval:cie:' . $cie['selected_region'];
+    $selection = chat_eva_select($population);
+    $routingPoints[] = 'retrieval:kappa:' . $selection['boundary']['status'];
+    $routingPoints[] = 'retrieval:cie:' . $selection['initial']['selected_region'];
+    $routingPoints[] = 'retrieval:primary-kappa:' . $selection['primary_boundary']['status'];
+    $routingPoints[] = 'retrieval:cie-primary:' . $selection['primary']['selected_region'];
+    $routingPoints[] = 'retrieval:cie-global:' . $selection['global']['selected_region'];
 
-    foreach ($cie['core'] as $cand) {
+    foreach ($selection['core'] as $cand) {
         $selectedRegions[$cand['index']] = 'core';
     }
-    foreach ($cie['convergence'] as $cand) {
+    foreach ($selection['convergence'] as $cand) {
         if (($selectedRegions[$cand['index']] ?? null) !== 'core') {
             $selectedRegions[$cand['index']] = 'convergence';
-        }
-    }
-
-    $activeTopic = $context['active']['topic'] ?? null;
-    if (is_string($activeTopic) && $activeTopic !== '') {
-        $addedActive = 0;
-        foreach (array_keys($rankedScores) as $idx) {
-            if ($contexts[$idx]['scope'] === $activeTopic) {
-                if (!isset($selectedRegions[$idx])) $selectedRegions[$idx] = 'convergence';
-                if (++$addedActive >= 2) break;
-            }
         }
     }
 
@@ -202,16 +218,6 @@ function chat_eva_retrieve(string $question, ?array $context = null, ?callable $
     }
 
     $orderedIndexes = array_merge($coreIndexes, $convIndexes);
-    if (count($orderedIndexes) < 4) {
-        foreach (array_keys($rankedScores) as $idx) {
-            if (!in_array($idx, $orderedIndexes, true)) {
-                $orderedIndexes[] = $idx;
-                $selectedRegions[$idx] = 'convergence';
-                if (count($orderedIndexes) >= 4) break;
-            }
-        }
-    }
-    $orderedIndexes = array_slice($orderedIndexes, 0, $maxEvidences);
 
     $evidences = [];
     $coreIds = $convIds = [];
@@ -243,6 +249,7 @@ function chat_eva_retrieve(string $question, ?array $context = null, ?callable $
         'available_evidence_ids' => array_keys($evidences),
         'core_evidence_ids' => $coreIds,
         'convergence_evidence_ids' => $convIds,
+        'selection_analysis' => $selection,
         'evidences' => $evidences,
     ];
 }
@@ -265,7 +272,7 @@ NATURAL WRITING AND DOCUMENTARY FIDELITY RULES (EVA):
 5. CLEAN FORMATTING: do not use bold (**), italics (*), or headings (#). Separate paragraphs with double newlines (\n\n). Start list items with "- " and include the corresponding citation.
 6. OFFICIAL LINKS: use [Link Text](https://exact-url) only when that exact URL is present in the cited evidence.
 7. CLARIFICATION AND MISSING INFORMATION:
-   - Use [conversation_memory] and [recent_turns] to interpret follow-up questions, never as documentary facts.
+   - Use [conversation_memory] and [conversation_evidences] to interpret follow-up questions, never as documentary facts.
    - [conversation_evidences] contains complete earlier interactions from THIS temporary session, ordered by sequence_number. IDs ending in -M... identify conversational records; IDs ending in -E... identify official source evidence.
    - You may cite -M... records to recall what the visitor said, asked, corrected, or explicitly agreed in this conversation. Previous assistant statements are not independent proof of official facts.
    - Distinguish a proposal from a confirmed decision. Apply explicit later visitor corrections to the same subject; if the available records conflict or do not establish the decision, ask for clarification. Do not infer a confirmed decision merely because an assistant proposed it later.
@@ -463,7 +470,7 @@ CLARIFY_REVIEW;
         $input = [
             'organization' => $org,
             'question' => $question,
-            'recent_questions' => array_column(array_slice($turns, -4), 'question'),
+            'conversation_evidences' => array_values(array_filter($retrieved['evidences'], static fn(array $ev): bool => ($ev['source_type'] ?? '') === 'conversation')),
             'retrieved_evidences' => array_values($retrieved['evidences']),
             'proposed_options' => $options,
         ];
@@ -508,7 +515,7 @@ ANSWER_REVIEW;
 
     $input = [
         'question' => $question,
-        'recent_questions' => array_column(array_slice($turns, -4), 'question'),
+        'conversation_evidences' => array_values(array_filter($retrieved['evidences'], static fn(array $ev): bool => ($ev['source_type'] ?? '') === 'conversation')),
         'validated_memory' => chat_context_public($context),
         'candidate_natural_answer' => $validatedDraft['clean_text'],
         'cited_evidences' => $citedEvidences,
@@ -567,7 +574,7 @@ function chat_eva_answer(
     ?string $conversation = null
 ): array {
     $context = chat_context_clean($context);
-    $retrieved = chat_eva_retrieve($question, $context, $embedder, 8);
+    $retrieved = chat_eva_retrieve($question, $context, $embedder);
     $documentEvidences = array_values($retrieved['evidences']);
     $memory = $conversation === null ? [] : chat_memory_retrieve($conversation, $question, $embedder);
     $retrieved['evidences'] += $memory;
@@ -582,23 +589,9 @@ function chat_eva_answer(
         return chat_fallback();
     }
 
-    $recentTurns = [];
-    $recentBytes = 0;
-    foreach (array_reverse(array_slice($turns, -3)) as $turn) {
-        $assistantText = '';
-        foreach ($turn['reply']['parts'] ?? [] as $p) {
-            $assistantText .= (($p['type'] ?? '') === 'list' ? implode('; ', $p['items'] ?? []) : ($p['text'] ?? '')) . "\n";
-        }
-        $bytes = strlen($turn['question']) + strlen($assistantText);
-        if ($recentBytes + $bytes > 12000) continue;
-        $recentBytes += $bytes;
-        array_unshift($recentTurns, ['visitor' => $turn['question'], 'assistant' => trim($assistantText)]);
-    }
-
     $queryPayload = [
         'input' => $question,
         'input_understanding' => $retrieved['understanding'],
-        'recent_turns' => $recentTurns,
         'conversation_memory' => chat_context_public($context),
         'evidence_selection_contract' => [
             'available_evidence_ids' => $retrieved['available_evidence_ids'],

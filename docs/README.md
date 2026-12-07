@@ -1,4 +1,4 @@
-# EVA Lite 1.1.0 deployment and customization guide
+# EVA Lite 1.1.1 deployment and customization guide
 
 ## Package structure
 
@@ -85,13 +85,13 @@ The distributed index contains English evidence and no provider-generated vector
 1. Validate method, request origin, session, CSRF token, payload shape, and message length.
 2. Apply local moderation, session throttling, and a per-session request lease.
 3. Retrieve the official source and the authorized session's relevant/chronological interaction records. Greetings still go through retrieval but do not require answer generation/review.
-4. Apply EVA-inspired Kappa selection and CIE core/convergence classification.
+4. Apply the EVA core sequence: full population, query-local Kappa, initial CIE, primary Kappa/CIE, then global CIE. No minimum fill, Top-k cap, topic boost, or post-selection count/byte clipping changes the elected evidence.
 5. Ask DeepSeek for JSON containing an English answer and internal citations.
 6. Validate citation IDs, the declared evidence set, explanatory text, and cited URLs.
 7. Ask DeepSeek in a separate request to review the candidate against cited evidence.
 8. Accept the reviewed answer, ask a justified clarification, or return the configured fallback. Up to three drafting attempts share the generation/review time budget. Commit the complete interaction before attempting its embedding; failed embeddings remain pending for later retries.
 
-Internal evidence markers are removed before display. All completed turns remain available until the session ends or expires, without an eight-turn retention limit. Prompt selection uses up to eight relevant/recent memory records (24,000 bytes) and at most three recent turns within a separate 12,000-byte budget. Entire records are selected or skipped; stored originals are not cut or discarded to fit a prompt. Conversational citations support recall of what was said or agreed, while official-source citations support organization facts. Earlier assistant answers cannot become independent documentary facts. See [session memory](SESSION-MEMORY.md).
+Internal evidence markers are removed before display. All completed turns remain available until the session ends or expires, without an eight-turn retention limit. Document and memory populations follow the core statistical sequence without a fixed evidence count. All elected memory records are sent complete and chronologically ordered, with explicit references and the immediate predecessor available for conversational continuity. There is no separate duplicate recent-turn window. See [retrieval](RETRIEVAL.md). Conversational citations support recall of what was said or agreed, while official-source citations support organization facts. Earlier assistant answers cannot become independent documentary facts. See [session memory](SESSION-MEMORY.md).
 
 The semantic reviewer can still make mistakes. Local filters and prompt rules reduce abuse but are not a complete security boundary. The deterministic checks do not prove every statement true or guarantee complete sentence-level entailment. There are no built-in background jobs: the review is performed during the request before the visitor sees the answer.
 
@@ -142,9 +142,9 @@ When TLS terminates at a proxy, configure the trusted proxy/web server to provid
 
 ## Privacy and operations
 
-The server stores conversation text and vectors in session-scoped SQLite rows and hashes IP/session rate-limit keys with `APP_SECRET`. PHP session files contain control metadata rather than conversation text. Sessions have a 30-minute idle timeout and a two-hour maximum age. Reset and explicit end delete the current conversation's rows and query vectors; expiration makes them inaccessible and cleanup removes expired rows on the next API request or CLI sweep. Schedule `php private/cleanup-sessions.php` every minute to perform deletion even when there is no visitor traffic. Restrict runtime filesystem permissions. Hashing IP addresses does not make all stored data anonymous. SQLite row deletion is not a guarantee of forensic removal from filesystem backups or historical WAL pages.
+The server stores conversation text and vectors in session-scoped SQLite rows and hashes IP/session rate-limit keys with `APP_SECRET`. PHP session files contain control metadata rather than conversation text. Sessions have a 30-minute idle timeout and a two-hour maximum age. Reset and explicit end delete the current conversation's rows and query vectors; expiration makes them inaccessible and cleanup removes expired rows on the next API request or CLI sweep. The entry-time cleanup needs no scheduled job. The optional `php private/cleanup-sessions.php` command can also sweep expired rows manually without traffic. Restrict runtime filesystem permissions. Hashing IP addresses does not make all stored data anonymous. SQLite row deletion is not a guarantee of forensic removal from filesystem backups or historical WAL pages.
 
-OpenAI receives configured document content during vector creation and questions for query embeddings. DeepSeek receives the question, recent turns, selected evidence, and compact topic memory; the review call receives the candidate answer and cited evidence. The project has no telemetry integration. Do not put passwords, API keys, or unnecessary sensitive personal data in the knowledge source or visitor messages.
+OpenAI receives configured document content during vector creation and questions for query embeddings. DeepSeek receives the question, complete selected documentary/conversation evidence, and compact topic memory; the review call receives the candidate answer and cited evidence. The project has no telemetry integration. Do not put passwords, API keys, or unnecessary sensitive personal data in the knowledge source or visitor messages.
 
 Changing `.env` does not revoke a provider key. If a key has been exposed elsewhere, revoke or rotate it through its provider account. Never print `.env` while diagnosing configuration.
 

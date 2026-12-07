@@ -44,7 +44,7 @@ Evidence records preserve paragraph text and links, along with a structural path
 
 For a visitor question, the engine ranks evidence using cosine similarity when compatible semantic vectors are available, or lexical overlap otherwise. It applies EVA-inspired Kappa selection to the relevance distribution and CIE classification using the mean and standard deviation.
 
-CIE groups evidence into core, convergence, and discarded regions. Relevant core and convergence evidence is passed to the answer model, subject to a maximum of eight evidence records. Compact topic memory can help interpret follow-up questions but is not a source of facts.
+CIE groups evidence into core, convergence, and discarded regions. The complete population passes through query-local Kappa, initial CIE, primary Kappa/CIE and global CIE. All elected core and convergence evidence is passed to the answer model without a fixed minimum or maximum evidence count. Compact topic memory can help interpret follow-up questions but is not a source of facts.
 
 ## Two validation stages before display
 
@@ -82,9 +82,9 @@ Conversation text and vectors are stored in temporary SQLite rows linked to an a
 
 ---
 
-# Temporary session memory in version 1.1.0
+# Temporary session memory in version 1.1.1
 
-Every accepted message consults the official source and previous interactions in the same authorized session. Complete interaction records remain available throughout that session without an eight-turn retention limit. Relevant memory uses the existing Kappa and CIE selection, supplemented by direct references and recent chronological context. Prompt budgets select complete records without deleting the rest of the session history.
+Every accepted message consults the official source and previous interactions in the same authorized session. Complete interaction records remain available throughout that session without an eight-turn retention limit. Relevant memory uses the existing Kappa and CIE selection, supplemented by direct references and recent chronological context. All statistically elected records are included complete, without fixed record-count or byte cuts; other records remain available for later retrieval in the same session.
 
 Conversational records support recall of what the visitor said, asked, corrected, or explicitly agreed. Previous assistant answers do not become independent official facts. Both official and conversational citations are validated and reviewed before a generated answer is displayed.
 

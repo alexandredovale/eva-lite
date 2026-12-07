@@ -110,13 +110,12 @@ try {
         throw new ChatFailure('moderation', 422, 'Please keep the conversation respectful. I can help with questions about ' . chat_brand()['organization_name'] . '.');
     }
 
-    $turns = chat_memory_turns($_SESSION['conversation'], 3);
     $context = chat_context_clean($_SESSION['context'] ?? null);
     $conversation = $_SESSION['conversation'];
     session_write_close();
 
     // Both document and session-memory retrieval run before every accepted message response.
-    $reply = chat_answer($question, $turns, null, 'chat_ai_quota', $context, $conversation);
+    $reply = chat_answer($question, [], null, 'chat_ai_quota', $context, $conversation);
 
     chat_session();
     if (!hash_equals($_SESSION['conversation'], $conversation)) {

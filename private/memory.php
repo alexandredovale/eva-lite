@@ -220,10 +220,9 @@ function chat_memory_select(array $scores): array
 {
     arsort($scores, SORT_NUMERIC);
     $population = [];
-    foreach ($scores as $i => $score) if ($score > 0) $population[] = ['index' => $i, 'similarity' => $score];
-    $kappa = chat_eva_kappa($population);
-    $cie = chat_eva_cie($kappa['selected']);
-    return array_column(array_merge($cie['core'], $cie['convergence']), 'index');
+    foreach ($scores as $i => $score) $population[] = ['index' => $i, 'similarity' => $score];
+    $selection = chat_eva_select($population);
+    return array_column(array_merge($selection['core'], $selection['convergence']), 'index');
 }
 
 function chat_memory_retrieve(string $chatId, string $question, ?callable $embedder = null): array
@@ -244,22 +243,20 @@ function chat_memory_retrieve(string $chatId, string $question, ?callable $embed
             $lexical[$i] = count(array_intersect($terms, $documentTerms)) / max(1.0, sqrt(count($terms) * count($documentTerms)));
         }
     }
-    // Chronology supplements statistical selection; it never changes Kappa or CIE scores.
-    $recent = array_reverse(array_slice(array_keys($rows), -2));
+    // The immediate predecessor anchors references such as "my previous question".
+    // It does not cap or pad the statistically selected population.
+    $previous = array_key_last($rows);
     $references = chat_eva_detect_input($question)['references'];
     $direct = [];
     foreach ($rows as $i => $row) {
         $id = chat_brand()['evidence_prefix'] . '-M' . sprintf('%06d', (int) $row['sequence_number']);
         if (in_array($id, $references, true)) $direct[] = $i;
     }
-    $selected = array_values(array_unique(array_merge($direct, $recent, chat_memory_select($semantic), chat_memory_select($lexical))));
+    $selected = array_values(array_unique(array_merge($direct, [$previous], chat_memory_select($semantic), chat_memory_select($lexical))));
     $evidences = [];
-    $bytes = 0;
     foreach ($selected as $i) {
         $row = $rows[$i];
         $text = chat_memory_embedding_text($row);
-        if ($bytes + strlen($text) > 24000 || count($evidences) >= 8) continue;
-        $bytes += strlen($text);
         $id = chat_brand()['evidence_prefix'] . '-M' . sprintf('%06d', (int) $row['sequence_number']);
         $evidences[$id] = [
             'public_id' => $id, 'source_type' => 'conversation', 'sequence_number' => (int) $row['sequence_number'],
@@ -267,7 +264,7 @@ function chat_memory_retrieve(string $chatId, string $question, ?callable $embed
             'breadcrumb' => 'Conversation interaction ' . $row['sequence_number'],
             'source_reference' => 'interaction:' . $row['interaction_id'], 'scope' => '',
             'source_hash_at_creation' => $row['source_hash'],
-            'selection_region' => in_array($i, $recent, true) ? 'chronological' : 'convergence',
+            'selection_region' => $i === $previous ? 'chronological' : 'convergence',
             'content' => $text,
         ];
     }

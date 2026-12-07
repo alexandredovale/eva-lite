@@ -96,7 +96,7 @@ check(count(chat_eva_cie($flat)['core']) === 3, 'Flat CIE population');
 check(chat_eva_cie([])['selected_region'] === 'empty', 'Empty CIE population');
 
 $retrieved = chat_eva_retrieve('How do I deploy EVA Lite?');
-check(count($retrieved['evidences']) > 0 && count($retrieved['evidences']) <= 8, 'Bounded offline retrieval');
+check(count($retrieved['evidences']) > 0 && isset($retrieved['selection_analysis']['global']), 'Offline retrieval follows the statistical stages');
 $id = array_key_first($retrieved['evidences']);
 $retrieved['evidences'][$id]['content'] = 'EVA Lite runs on PHP. Contact https://example.com/contact. Opening hours are 9 am to 5 pm.';
 $draft = ['status' => 'answer', 'answer' => "EVA Lite runs on PHP. [$id]", 'used_evidence_ids' => [$id], 'clarification_ids' => []];
@@ -162,4 +162,9 @@ require __DIR__ . '/memory.php';
 $vectorPipes = [];
 $vectorProcess = proc_open([PHP_BINARY, __DIR__ . '/vectors.php', $argv[2]], [0 => STDIN, 1 => STDOUT, 2 => STDERR], $vectorPipes);
 check(is_resource($vectorProcess) && proc_close($vectorProcess) === 0, 'Document-vector fallback regression runs in an isolated fresh process');
+foreach (['flat', 'single'] as $mode) {
+    $retrievalPipes = [];
+    $retrievalProcess = proc_open([PHP_BINARY, __DIR__ . '/retrieval.php', $argv[2], $mode], [0 => STDIN, 1 => STDOUT, 2 => STDERR], $retrievalPipes);
+    check(is_resource($retrievalProcess) && proc_close($retrievalProcess) === 0, 'Statistical retrieval regression: ' . $mode);
+}
 echo "All $checks offline checks passed.\n";

@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.1.1 - 2026-12-07
+
+### Fixed
+
+- Replaced the simplified single-pass retrieval with the EVA core sequence: complete population, query-local Kappa, initial CIE, primary Kappa/CIE and global CIE, preserving the existing formulas and degenerate-population behavior.
+- Removed the four-evidence fill, eight-evidence cap, fixed structural-result count, active-topic score boost and forced topic additions.
+- Applied the same statistical sequence separately to semantic and lexical conversation populations; removed the eight-record/24,000-byte memory cuts and duplicate recent-turn prompt window. Explicit references and the immediate predecessor retain conversational continuity.
+- Added full-path single-result and eighteen-result regressions, large complete-memory coverage, and an optional parity check against the actual local EVA classes.
+- Updated source documentation and the credential-free sample index. Existing deployment credentials and institutional source embeddings require no rebuild for this code correction.
+
+Operational API limits, provider timeouts/output limits and pending-embedding batch size remain separate from evidence selection. No new scheduler or permanent memory is introduced.
+
 ## 1.1.0 - 2026-12-07
 
 ### Added
